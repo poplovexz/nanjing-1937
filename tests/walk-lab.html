@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><base href="/"><link rel="icon" href="./seal.svg"><style>*{margin:0}canvas{display:block;width:100vw;height:100vh}</style>
+<canvas></canvas><script type="module">
+import {createCity} from '/src/walk/world.js'
+import {duration,path} from '/src/walk/route.js'
+import {vantage,scenes} from '/src/walk/incidents.js'
+const town=await createCity(document.querySelector('canvas'))
+window.check=()=>{
+ const hits=[]
+ for(let i=0;i<duration;i+=.1){
+  const {x,z}=path(i)
+  if(town.blocked(x,z,i))hits.push([i,x,z])
+ }
+ return hits
+}
+window.inspectFrame=(time,above)=>{
+ if(!!above!==town.above)town.toggle()
+ town.guided(time)
+ town.draw(time,time,true)
+ return town.pos
+}
+window.sideViews=()=>scenes.map(s=>{
+ const {x,z}=vantage(s)
+ return {x,z,id:s.id,kind:s.kind,blocked:town.blocked(x,z,0)}
+})
+window.inspectStreet=(kind,time)=>{
+ const s=scenes.find(s=>!s.main&&s.kind===kind)
+ town.guided(0)
+ Object.assign(town.pos,vantage(s))
+ town.advance(time)
+ town.draw(0,time,true)
+ return town.elapsed.get(s)
+}
+window.inspectFrame(0)
+</script></html>

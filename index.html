@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#191918">
+  <link rel="icon" href="./seal.svg">
+  <title>南京 · 1937　走过沦陷的南京城</title>
+</head>
+<body>
+<main id="walk">
+  <canvas id="world" tabindex="0" aria-label="南京大屠杀三维情境复原。按 WASD 行走，拖动环顾。"></canvas>
+  <div id="screen"></div>
+  <header>
+    <div class="brand"><img src="./seal.svg" alt=""><strong>南京 · 1937</strong><span>南京大屠杀历史情境复原</span></div>
+    <nav>
+      <button id="map" aria-label="步行地图"><i data-icon="map"></i><span>步行地图</span></button>
+      <button id="sources" aria-label="查阅史料"><i data-icon="book"></i><span>查阅史料</span></button>
+      <button id="capture" aria-label="保存 4K 图片" title="保存 4K 图片"><i data-icon="camera"></i><small>4K</small></button>
+      <button id="help" aria-label="操作说明" title="操作说明"><i data-icon="help"></i></button>
+      <button id="full" aria-label="切换全屏" title="全屏"><i data-icon="full"></i></button>
+    </nav>
+  </header>
+  <aside>
+    <button id="above" title="俯瞰全城（V）" aria-label="俯瞰全城" aria-pressed="false"><i data-icon="sky"></i><span>俯瞰</span></button>
+    <button id="revisit" hidden title="原地回看附近情境（R）" aria-label="原地回看附近情境"><i data-icon="restart"></i><span>回看</span></button>
+    <button id="quiet" title="隐藏界面（H）" aria-label="隐藏界面"><i data-icon="hide"></i></button>
+  </aside>
+  <div id="direction" hidden><i data-icon="direction"></i><span></span></div>
+  <div id="joystick" role="group" aria-label="拖动摇杆步行"><div></div></div>
+  <section id="story">
+    <div id="byline"><span id="number"></span><span id="date"></span></div>
+    <h1 id="name"></h1>
+    <p id="text"><b id="role"></b><span id="words"></span></p>
+    <div id="choices">
+      <button id="begin"><i data-icon="play"></i>沿街见证</button>
+      <button id="manual"><i data-icon="feet"></i>自由步行</button>
+      <span id="hint">含杀害场景和模拟枪声</span>
+    </div>
+  </section>
+  <footer>
+    <div class="track"><div id="ticks"></div><input type="range" id="timebar" step="any" min="0" value="0" aria-label="全程时间轴"></div>
+    <div class="controls">
+      <button id="play" aria-label="播放"><i data-icon="play"></i></button>
+      <span id="clock"></span>
+      <button id="prev" title="上一段" aria-label="上一段"><i data-icon="prev"></i></button>
+      <button id="next" title="下一段" aria-label="下一段"><i data-icon="next"></i></button>
+      <button id="mode"><i data-icon="route"></i><span>跟随行程</span></button>
+      <div id="keys"><kbd>W A S D</kbd> 步行 <i data-icon="drag"></i> 拖动环顾</div>
+      <button id="sound" aria-label="静音" title="静音（M）"><i data-icon="sound"></i></button>
+      <button id="balance" title="分轨音量" aria-expanded="false" aria-label="音量设置"><i data-icon="mix"></i><span>音量</span></button>
+      <div id="mix" hidden>
+        <div><strong>音量设置</strong><button id="resetLevels">恢复默认</button></div>
+        <label>人物配音<input id="level-voice" min="0" max="100" type="range"><output></output></label>
+        <label>环境声<input id="level-air" min="0" max="100" type="range"><output></output></label>
+        <label>脚步声<input id="level-feet" min="0" max="100" type="range"><output></output></label>
+        <small>中文合成配音，人物对白为情境创作。</small>
+      </div>
+    </div>
+  </footer>
+  <dialog id="panel">
+    <div class="panelTitle"><h2></h2><button id="close" aria-label="关闭"><i data-icon="close"></i></button></div>
+    <div id="details"></div>
+  </dialog>
+  <output id="notice" role="status" hidden></output>
+  <div id="loader">正在载入街区与人物…</div>
+</main>
+<script type="module" src="./src/walk/main.js"></script>
+</body></html>

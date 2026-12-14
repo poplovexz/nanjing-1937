@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#181817">
+  <link rel="icon" href="./seal.svg">
+  <title>南京 · 1937　六处历史场景交互复原</title>
+</head>
+<body>
+  <main id="space" aria-label="南京大屠杀历史场景交互复原">
+    <canvas id="world" tabindex="0" aria-label="拖动旋转场景，滚轮缩放，双击改变观察中心"></canvas>
+    <div class="shade"></div>
+    <div id="pins" aria-label="场景中的史料标注"></div>
+    <header>
+      <div class="brand"><img src="./seal.svg" alt=""><strong>南京 · 1937</strong><small>南京大屠杀三维复原</small></div>
+      <nav class="modes" aria-label="观察方式">
+        <button id="explore" aria-pressed="true"><i data-ico="orbit"></i>自由观察</button>
+        <button id="guide" aria-pressed="false" title="沿预设机位观察，拖动可回到自由观察"><i data-ico="route"></i>跟随镜头</button>
+      </nav>
+      <nav class="links" aria-label="资料与显示">
+        <button id="sources" aria-label="史料与说明"><i data-ico="book"></i><span>史料与说明</span></button>
+        <button id="help" title="操作帮助" aria-label="操作帮助"><i data-ico="help"></i></button>
+        <button id="capture" title="保存当前视角的 4K 图片" aria-label="保存 4K 图片"><i data-ico="camera"></i><b>4K</b></button>
+        <button id="full" title="全屏" aria-label="全屏"><i data-ico="full"></i></button>
+      </nav>
+    </header>
+    <nav id="locations" aria-label="六处历史场景"></nav>
+    <nav class="tools" aria-label="视角控制">
+      <button id="quiet" aria-pressed="false" aria-label="隐藏界面" title="隐藏界面（H）"><i data-ico="eye"></i></button>
+      <div>
+        <button id="near" title="拉近" aria-label="拉近"><i data-ico="plus"></i></button>
+        <button id="far" title="拉远" aria-label="拉远"><i data-ico="minus"></i></button>
+        <button id="home" title="恢复初始视角（0）" aria-label="恢复初始视角"><i data-ico="home"></i></button>
+      </div>
+      <button id="labels" aria-pressed="true" title="隐藏史料标注" aria-label="隐藏史料标注"><i data-ico="pin"></i></button>
+    </nav>
+    <section id="story">
+      <div class="eyebrow"><i></i><time id="date"></time><span></span><b id="place"></b></div>
+      <h1></h1>
+      <p id="caption"></p>
+      <div class="readout"><b id="speaker"></b><span id="words"></span></div>
+      <div class="startGroup">
+        <button id="begin"><i data-ico="restart"></i>从头播放本场</button>
+        <button id="nextSite"><span></span><i data-ico="right"></i></button>
+      </div>
+    </section>
+    <aside id="note" hidden>
+      <button aria-label="关闭标注" id="dismiss"><i data-ico="close"></i></button>
+      <small>幸存者证言与复原说明</small>
+      <h2></h2>
+      <p></p>
+      <a rel="noopener noreferrer" target="_blank">查看中方资料原文<i data-ico="external"></i></a>
+    </aside>
+    <div class="hint"><span><i data-ico="drag"></i>拖动旋转</span><span><i data-ico="wheel"></i>滚轮缩放</span><span><i data-ico="focus"></i>双击聚焦</span></div>
+    <footer>
+      <nav id="moments" aria-label="事件阶段"></nav>
+      <div class="timeline">
+        <button id="play" aria-label="播放" title="播放（空格）"><i data-ico="play"></i></button>
+        <output id="time" aria-live="off"></output>
+        <div class="rail"><input id="timebar" type="range" aria-label="事件时间轴" step="any"></div>
+        <button id="speed" title="切换播放速度" aria-label="切换播放速度">1×</button>
+        <button id="sound" title="静音" aria-label="静音"><i data-ico="sound"></i></button>
+        <button id="balance" title="音量设置" aria-label="音量设置" aria-expanded="false"><i data-ico="mix"></i><span>音量</span></button>
+        <div id="mix" hidden>
+          <div><strong>音量设置</strong><button id="resetLevels">恢复默认</button></div>
+          <label>人物配音<input id="level-voice" min="0" max="100" type="range"><output></output></label>
+          <label>环境声<input id="level-air" min="0" max="100" type="range"><output></output></label>
+          <label>脚步声<input id="level-feet" min="0" max="100" type="range"><output></output></label>
+          <small>配音为中文合成。人物对白为情境创作。</small>
+        </div>
+        <button id="skip" title="跳过捆绑、集体杀害和焚尸场景" aria-pressed="false"><span>跳过暴力画面</span><i data-ico="skip"></i></button>
+      </div>
+    </footer>
+    <output id="toast" role="status">正在载入三维场景…</output>
+  </main>
+  <dialog id="reader" aria-labelledby="heading">
+    <div class="head"><h2 id="heading"></h2><button id="close" aria-label="关闭"><i data-ico="close"></i></button></div>
+    <article id="evidence">
+      <h3 id="evidenceTitle"></h3>
+      <p id="summary"></p>
+      <p id="context"></p>
+      <h3>中方资料</h3><div id="references"></div>
+      <p class="muted">点击链接查看中方机构公布的原文，部分页面附有令人不适的历史照片。</p>
+      <h3>复原范围与配音</h3>
+      <p id="limits"></p>
+      <p>六处场景分属不同地点和时间。人物为虚构成年形象。旁白依据中方资料整理，角色对白为情境创作，普通话配音由程序合成。画面和声音均为模拟，请勿作为历史原件使用。</p>
+      <p>部分场景含集体杀害、模拟枪声及对性暴力的文字叙述。可用时间轴旁的按钮跳过相关暴力片段，或单独降低环境声音量。</p>
+      <a id="archive" href="./archive.html" target="_blank" rel="noopener">浏览原有六处场景和史料档案<i data-ico="external"></i></a>
+    </article>
+    <article id="directions" hidden>
+      <h3>移动到想看的位置</h3>
+      <p>按住左键拖动可环绕观察，滚轮缩放，右键拖动或用 W A S D 平移。双击人物或地面可重新定位。手机上可用单指旋转、双指缩放和平移。</p>
+      <h3>沿时间查看</h3>
+      <p>用上方六个地点切换场景。点下方阶段或拖动进度条定位。按空格键播放或暂停，用左右方向键回看或快进。切到“跟随镜头”可沿预设机位观察，拖动画面就能重新接管视角。</p>
+      <h3>阅读与保存</h3>
+      <p>点画面标注可聚焦并阅读证言背景。按 0 恢复初始视角，H 隐藏或显示界面，M 开关声音。音量菜单可分别调整配音、环境声和脚步声。相机按钮可导出当前机位的 4K 图片。</p>
+    </article>
+  </dialog>
+  <script type="module" src="./src/explore/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "name": "nanjing-1937",
+  "version": "1.0.0",
+  "description": "依据中国公开档案制作的南京大屠杀场景复原与空间示意",
+  "scripts": {
+    "test": "node tests/viewer.mjs",
+    "build": "node scripts/site.mjs",
+    "dev": "vite",
+    "preview": "vite preview",
+    "textures": "node scripts/textures.mjs",
+    "offline": "node scripts/offline.mjs",
+    "guide": "node scripts/guide.mjs",
+    "export": "node scripts/export.mjs",
+    "test:glb": "node tests/roundtrip.mjs",
+    "film": "node scripts/film/pack.mjs",
+    "film:proof": "node scripts/film/proof.mjs",
+    "film:video": "node scripts/film/export.mjs && node scripts/film/mix.mjs",
+    "film:mix": "node scripts/film/mix.mjs",
+    "test:film": "node tests/film.mjs",
+    "explore": "node scripts/explore.mjs",
+    "test:explore": "node tests/explore.mjs",
+    "test:video": "node tests/movie.mjs",
+    "walk": "node scripts/walk/pack.mjs",
+    "test:walk": "node tests/walk.mjs",
+    "test:streets": "node tests/streets.mjs"
+  },
+  "dependencies": {
+    "lucide": "^1.91.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.3"
+  },
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {"node": ">=22.12.0"}
+}

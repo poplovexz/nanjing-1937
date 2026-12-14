@@ -1,0 +1,85 @@
+import {open} from '../scripts/film/chrome.mjs'
+import {names,out} from '../scripts/film/build.mjs'
+import {shots,length,labels} from '../src/film/score.js'
+import {resolve} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {mkdir} from 'node:fs/promises'
+import assert from 'node:assert/strict'
+import sharp from 'sharp'
+
+const target=pathToFileURL(resolve(out,names.viewer))
+const qa=resolve(out,'proofs')
+await mkdir(qa,{recursive:true})
+const {browser,page}=await open(1280,target)
+const errors=[]
+page.on('pageerror',e=>errors.push(e.message))
+page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))})
+page.setDefaultTimeout(12000)
+const byId=id=>page.locator('#'+id)
+const chapter=id=>byId('chapters').getByRole('button').nth(shots.findIndex(s=>s.id===id))
+const current=async()=>Number(await byId('progress').inputValue())
+const click=id=>byId(id).click()
+const inspect=async (name,width,height)=>{
+  await page.setViewportSize({width,height})
+  await page.waitForTimeout(180)
+  const info=await page.evaluate(()=>{
+    const canvas=document.querySelector('canvas').getBoundingClientRect()
+    const buttons=Array.from(document.querySelectorAll('button')).filter(b=>b.offsetWidth>0)
+    const bad=buttons.filter(b=>b.scrollWidth>b.clientWidth+2).map(b=>b.textContent)
+    return {screen:document.documentElement.scrollWidth,ratio:canvas.width/canvas.height,bad}
+  })
+  assert.ok(info.screen<=width)
+  assert.deepEqual(info.bad,[])
+  assert.ok(Math.abs(info.ratio-16/9)<.03,JSON.stringify(info))
+  const buffer=await page.screenshot({type:'jpeg',quality:92,fullPage:true})
+  await sharp(buffer).resize({width:Math.min(width,930)}).toFile(resolve(qa,name+'.jpg'))
+  console.log(name,info)
+}
+try{
+  await page.waitForFunction(()=>document.querySelector('#message').hidden)
+  assert.equal(await byId('chapters').getByRole('button').count(),shots.length)
+  assert.equal(await byId('links').locator('a').count(),2)
+  await inspect('desktop',1440,900)
+  await inspect('compact',1056,680)
+  await inspect('mobile',390,844)
+  await inspect('narrow',320,660)
+  await inspect('wide',1280,720)
+  await click('play')
+  await page.waitForFunction(()=>Number(document.querySelector('#progress').value)>.6)
+  await click('play')
+  const t=await current()
+  await page.waitForTimeout(140)
+  assert.equal(await current(),t)
+  await chapter('room').click()
+  assert.equal(await byId('caption').innerText(),labels[0][2])
+  await click('speed')
+  assert.equal(await byId('speed').innerText(),'0.75×')
+  await click('sound')
+  assert.equal(await byId('sound').getAttribute('aria-label'),'开启声音')
+  await click('sound')
+  await click('skip')
+  await byId('progress').evaluate((el,t)=>{el.value=t;el.dispatchEvent(new Event('input'))},shots.find(s=>s.id==='bank').time)
+  assert.equal(await current(),shots.find(s=>s.id==='water').time)
+  await chapter('bank').click()
+  await click('play')
+  await page.waitForTimeout(550)
+  await click('play')
+  assert.equal(await byId('chapter').innerText(),'集体屠杀')
+  await click('skip')
+  assert.equal(await byId('chapter').innerText(),'幸存者的回忆')
+  await click('sources')
+  assert.equal(await byId('reader').isVisible(),true)
+  await page.keyboard.press('Escape')
+  await click('full')
+  await page.waitForFunction(()=>document.fullscreenElement||document.querySelector('.expand'))
+  await click('full')
+  await byId('progress').evaluate((el,t)=>{el.value=t;el.dispatchEvent(new Event('input'))},length-.22)
+  await click('play')
+  await page.waitForFunction(()=>document.querySelector('#play').textContent.includes('重播'))
+  await click('again')
+  await page.waitForTimeout(180)
+  await click('play')
+  assert.ok((await current())<shots[1].time)
+  assert.deepEqual(errors,[])
+  console.log('Playback, chapters, speed, mute, skip, source links, fullscreen, replay passed.')
+}finally{await browser.close()}

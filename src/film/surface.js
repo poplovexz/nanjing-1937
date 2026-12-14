@@ -1,0 +1,50 @@
+import * as T from 'three'
+import {randomSeries} from './score.js'
+
+// Generate a mipmapped, tileable noise field just once per viewer.
+let patina
+function textile(){
+  if(patina)return patina
+  const resolution=512
+  const yarn=document.createElement('canvas')
+  yarn.width=yarn.height=resolution
+  const layer=document.createElement('canvas')
+  const rng=randomSeries()
+  const ctx=yarn.getContext('2d')
+  for(let size=8;size<=resolution;size*=2){
+    layer.width=layer.height=size
+    const c=layer.getContext('2d')
+    const image=c.createImageData(size,size)
+    for(let i=0;i<image.data.length;i+=4){
+      const value=Math.floor(rng()*256)
+      image.data.set([value,value,value,255],i)
+    }
+    c.putImageData(image,0,0)
+    ctx.globalAlpha=size===8?1:size===resolution?.26:.36
+    ctx.drawImage(layer,0,0,resolution,resolution)
+  }
+  patina=new T.CanvasTexture(yarn)
+  patina.wrapS=patina.wrapT=T.RepeatWrapping
+  patina.anisotropy=4
+  return patina
+}
+export function weather(material,cloth=false){
+  material.customProgramCacheKey=()=>cloth?'woven':'stone'
+  material.onBeforeCompile=program=>{
+    program.uniforms.textureA={value:textile()}
+    program.vertexShader='varying vec3 vp;\n'+program.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nvp='+(cloth?'position;':'(instanceMatrix*vec4(position,1.)).xyz;'))
+    const sample=cloth?
+      'vec2 surface=vec2(vp.x*.6+vp.z*.53,vp.y*.81+vp.z*.89);':
+      'vec2 surface=vec2(vp.x*.36+vp.z*.091+vp.y*.14,vp.y*.36+vp.z*.31);'
+    const amount=cloth?'1.06':'1.12'
+    const detail=`
+      #include <color_fragment>
+      ${sample}
+      float stain=texture2D(textureA,surface).r*.68+texture2D(textureA,surface*.263).r*.32;
+      ${cloth?'float thread=sin(surface.y*494.+stain*2.)*.034+cos(surface.x*375.)*.022; stain+=thread*(1.-smoothstep(.002,.022,length(fwidth(surface))));':''}
+      diffuseColor.rgb*=clamp(.96+${amount}*(stain-.5),.46,1.34);
+    `
+    program.fragmentShader='uniform sampler2D textureA; varying vec3 vp;\n'+program.fragmentShader.replace('#include <color_fragment>',detail)
+  }
+}

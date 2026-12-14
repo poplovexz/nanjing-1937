@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>动画输出</title>
+<style>body{margin:0;background:#101010}canvas{display:block;max-width:100vw}</style></head>
+<body><canvas></canvas>
+<script type="module">
+import {cinema} from '/src/film/lens.js'
+const query=new URLSearchParams(location.search)
+window.canvas=document.querySelector('canvas')
+const width=Number(query.get('width'))
+window.studio=cinema(canvas,width,width*9/16)
+</script></body></html>

@@ -1,0 +1,109 @@
+:root{--nav-h:clamp(45px,5.4vh,64px)}
+#locations{position:absolute;top:calc(var(--top) - 4px);left:var(--edge);right:var(--edge);
+  display:grid;grid-template-columns:repeat(6,1fr);height:var(--nav-h);
+  border:1px solid #fff2db54;background:#141516c7;backdrop-filter:blur(15px);border-radius:4px;overflow:hidden}
+#locations button{position:relative;font-size:1.02rem;letter-spacing:.08em;color:#f7efe2}
+#locations button:hover{background:#f2e9dd18}
+#locations button+button:before{content:"";position:absolute;left:0;height:34%;width:1px;background:#fff3d82e}
+#locations button[aria-current="true"]{color:white;background:#9e392ee8;font-weight:600}
+#locations button svg{width:1.28em}
+#space.clean #locations{display:none}
+.shade{background:linear-gradient(#0c0d0ef0,#1012145c calc(var(--top) + var(--nav-h)),transparent 31%),
+ linear-gradient(to top,#10100ffb,#10100ff4 calc(var(--base) - 18px),transparent calc(var(--base) + 25vh)),
+ radial-gradient(ellipse 61% 49% at 0 84%,#0c0b0afc,#100f0eab 52%,transparent)}
+#toast{top:calc(var(--top) + var(--nav-h) + .8rem)}
+.startGroup{display:flex;gap:1.8em;align-items:baseline}
+.startGroup button{pointer-events:auto}
+#nextSite{min-height:2.45em;color:var(--second);font-size:.96em}
+#nextSite:hover{color:#ffe0ad}
+#story{max-width:min(63vw,43rem)}
+#story h1{font-size:clamp(41px,min(4.12vw,6.32vh),87px)}
+#story:has(.readout:not([hidden])) #caption{display:none}
+#speaker{display:inline-block;color:#ffcfb1;font-size:.9em;letter-spacing:.07em;
+ border-right:1px solid var(--line);padding-right:.82em;margin-right:.87em;white-space:nowrap}
+#words{font-size:1.13rem;line-height:1.8;color:#fff;letter-spacing:.035em}
+#balance{gap:.37em}
+#balance span{font-size:.92em}
+#mix{position:absolute;z-index:2;right:0;bottom:calc(47% + .7em);padding:.94rem 1.42rem 1.13rem;
+ width:min(21rem,92vw);background:#191917f7;border:1px solid var(--line);border-radius:5px;box-shadow:0 8px 24px #0005}
+#mix div,#mix label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#mix label{height:2.91em}
+#mix output{text-align:right;min-width:3.3em}
+#mix input{width:45%;accent-color:#e3735a}
+#mix small,#mix button{font-size:.85em;color:#cfc9bd}
+#mix small{display:block;margin-top:.49em;padding-top:.69em;border-top:1px solid var(--line)}
+#mix button:hover{color:white}
+#references a{margin-top:1.14rem}
+#references a span{color:var(--muted);letter-spacing:.03em}
+#archive{white-space:normal}
+.head h2{font-size:1.34rem}
+@media(max-width:1050px){
+  #locations button{letter-spacing:.015em;font-size:.97em}
+  #locations button svg{width:1.16em}
+  #story{max-width:59vw}
+  .hint{font-size:.77em}
+}
+@media(max-width:900px){
+  #locations button svg{display:none}
+  #story{max-width:76vw}
+  #moments button{font-size:.93em;gap:.5em}
+  #balance span{display:none}
+}
+@media(max-width:740px){
+  :root{--nav-h:76px}
+  #locations{grid-template-columns:repeat(3,1fr);top:var(--top)}
+  #locations button{font-size:.91rem;min-height:34px}
+  #locations button:nth-child(n+4){border-top:1px solid var(--line)}
+  #locations button:nth-child(4):before{display:none}
+  #story{max-width:calc(100vw - 2 * var(--edge) - 31px)}
+  #story h1{font-size:clamp(26px,8vw,40px)}
+  #caption,#words{font-size:.97rem;line-height:1.65}
+  #story .eyebrow{gap:.58em;letter-spacing:.03em;line-height:1.36;flex-wrap:wrap;font-size:.78em}
+  .eyebrow i{width:1.6em}
+  #date{white-space:nowrap}
+  .startGroup{gap:1.25em}
+  .startGroup button,.startGroup #nextSite{font-size:.82rem}
+  .tools{top:max(44%,calc(var(--top) + var(--nav-h) + 8.12rem))}
+  #note{max-height:calc(100dvh - var(--base) - var(--top) - var(--nav-h) - 2.4rem)}
+  #moments button{min-width:7.17em;flex:1 0 auto}
+  #moments[style*="--count: 3"] button{min-width:0;font-size:.89rem;padding-inline:.1rem}
+  #time{font-size:.72rem}
+  #mix label{font-size:.92rem}
+}
+@media(max-height:610px) and (min-width:741px){
+  .hint,.eyebrow{display:none}
+  #story h1{font-size:1.9rem}
+}
+@media(max-height:620px) and (max-width:740px){
+  .eyebrow{display:none}
+  #story h1{font-size:1.58rem}
+  .startGroup{font-size:.81rem}
+  #caption,#words{font-size:.86rem}
+  .tools button{min-height:28px;width:30px}
+  .tools{top:calc(var(--top) + var(--nav-h) + 6.3rem)}
+}
+@media(max-height:500px){
+  :root{--nav-h:36px}
+  #locations{display:flex;top:var(--top);overflow:auto;scrollbar-width:none}
+  #locations button{min-height:0;flex:1 0 auto;min-width:6.3em;font-size:.83rem}
+  #locations button svg{display:none}
+  #locations button:nth-child(n+4){border-top:none}
+  #locations button:nth-child(4):before{display:block}
+  #story{max-width:84vw;line-height:1.25}
+  #story h1{font-size:1.28rem}
+  #words,#caption,#speaker{font-size:.83rem;line-height:1.48}
+  .startGroup,.hint,.eyebrow{display:none}
+  .tools{top:calc(46% + 12px)}
+  #note{max-height:calc(100dvh - var(--base) - var(--top) - var(--nav-h) - 1.5rem)}
+  #mix{max-height:78dvh;overflow:auto}
+  #mix small{display:none}
+}
+@media(max-width:366px){
+  .startGroup{gap:.76rem}
+  .startGroup button,.startGroup #nextSite{font-size:.77rem}
+  #time{font-size:.69rem}
+  .timeline{gap:5px}
+  #speed{width:2.7em;font-size:.8rem}
+  .timeline #play{width:2.03rem;height:2.03rem}
+  .timeline svg{width:1.23em}
+}

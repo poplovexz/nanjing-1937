@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#171716">
+  <title>南京 · 1937　中山码头｜幸存者证言三维复原</title>
+  <link rel="icon" href="./seal.svg">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="./seal.svg" alt=""><strong>南京 · 1937</strong><span>南京大屠杀幸存者证言</span></div>
+    <button id="sources"><i data-icon="book"></i>史料与复原说明</button>
+  </header>
+  <main>
+    <section id="player" aria-label="中山码头三维动画">
+      <div class="cinema">
+        <canvas aria-label="中山码头事件三维复原，点击播放或暂停"></canvas>
+        <div id="message" role="status">正在准备三维画面…</div>
+      </div>
+      <nav class="transport" aria-label="播放控制">
+        <input type="range" id="progress" aria-label="进度" min="0" value="0">
+        <div class="row">
+          <button id="play" aria-label="播放"><i data-icon="play"></i><span>播放</span></button>
+          <button id="again" aria-label="从头播放" title="从头播放"><i data-icon="again"></i></button>
+          <output id="timer" aria-live="off"></output>
+          <div class="space"></div>
+          <button id="skip">跳过暴力画面<i data-icon="skip"></i></button>
+          <button id="speed" aria-label="切换播放速度" title="播放速度">1×</button>
+          <button id="sound" aria-label="静音" title="静音"><i data-icon="sound"></i></button>
+          <button id="full" aria-label="全屏" title="全屏"><i data-icon="full"></i></button>
+        </div>
+      </nav>
+    </section>
+    <aside aria-label="章节选择">
+      <div class="heading">
+        <h1>中山码头</h1>
+        <small>一九三七年冬　·　南京下关</small>
+      </div>
+      <nav id="chapters" aria-label="按场景跳转"></nav>
+    </aside>
+    <section class="captions" aria-label="当前字幕">
+      <div class="cue"><b id="chapter"></b><p id="caption"></p></div>
+      <p class="notice">三维情境复原　·　含集体杀害场景及模拟枪声</p>
+    </section>
+  </main>
+  <dialog id="reader" aria-labelledby="sourceTitle">
+    <div class="readerHeader">
+      <h2 id="sourceTitle">史料与复原说明</h2>
+      <button id="close" aria-label="关闭"><i data-icon="close"></i></button>
+    </div>
+    <article>
+      <h3>中山码头的幸存者</h3>
+      <p>1937 年冬，南京沦陷后，日军在城内外搜捕中国军民，将许多人押到长江边集体杀害。本片讲述的是下关中山码头的一次屠杀。</p>
+      <p>据当时 24 岁的裁缝刘永兴回忆，一名日军士兵进入他家，带走了他和弟弟。他们到达江边时，已有数千人被抓。日军命令人们坐下，随后捆绑、扫射，又焚烧遇难者遗体。</p>
+      <p>据曾外孙女谢静雯转述，扫射时，刘永兴跳入长江得以生还，他的弟弟遇害。片中的江水与布帽用于悼念，布帽是创作加入的意象。</p>
+      <h3>画面如何制作</h3>
+      <p>本片将证言中的事件压缩到一分钟左右。人物是用 Three.js 制作的虚构成年形象。房屋、街道、码头布局、衣着、动作和人群规模均为示意。画面没有复刻当事人的相貌，不能据此推算现场人数或具体位置。</p>
+      <p>扫射以江岸远景和人群倒伏表现，焚尸以烟火表现。枪声、脚步和江水声均为模拟，未使用现场录音。</p>
+      <h3>中方资料</h3>
+      <div id="links"></div>
+      <p class="footnote">点击可联网查看发布机构原文，部分页面含令人不适的历史照片。动画只采用第一篇中“中山码头”一节的中方证言及中方发布的背景资料。</p>
+      <h3>操作</h3>
+      <p>空格键播放或暂停。方向键左右回看或快进，M 键静音。选择章节可以定位画面。播放速度支持 0.5 倍、0.75 倍和正常速度。</p>
+    </article>
+  </dialog>
+  <script type="module" src="./src/film/player.js"></script>
+</body>
+</html>

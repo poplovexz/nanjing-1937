@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#181715">
+  <title>南京 · 1937　南京大屠杀历史场景复原</title>
+  <link rel="icon" href="./seal.svg">
+</head>
+<body>
+  <main id="exhibit">
+    <div id="backdrop"></div>
+    <canvas id="scene" aria-label="可拖动并缩放的三维场景" tabindex="0"></canvas>
+    <div class="shade"></div>
+    <header>
+      <div class="brand"><img src="./seal.svg" alt=""><strong>南京<span>·</span>1937</strong><i></i><small>南京大屠杀历史场景复原</small></div>
+      <nav class="modes" aria-label="视图">
+        <button id="photo" aria-pressed="true"><i data-icon="image"></i>场景复原</button>
+        <button id="model" aria-pressed="false"><i data-icon="box"></i>三维沙盘</button>
+      </nav>
+      <nav class="links" aria-label="资料与工具">
+        <button id="archives" title="史料档案" aria-label="史料档案"><i data-icon="archive"></i><span>史料档案</span></button>
+        <button id="about" title="复原说明" aria-label="复原说明"><i data-icon="info"></i><span>复原说明</span></button>
+        <i class="divider"></i>
+        <button id="capture" title="导出 4K 图片" aria-label="导出 4K 图片"><i data-icon="camera"></i><b>4K</b></button>
+        <button id="fullscreen" title="全屏查看" aria-label="全屏查看"><i data-icon="maximize"></i></button>
+      </nav>
+    </header>
+    <section id="pins" aria-label="场景中的史料"></section>
+    <section id="copy" aria-live="polite">
+      <div class="date"><span></span><time></time></div>
+      <h1></h1>
+      <p></p>
+      <button id="read"><i data-icon="book"></i>阅读史实<i data-icon="arrow"></i></button>
+    </section>
+    <div class="tools">
+      <button id="quiet" class="tool" aria-label="隐藏标注与文字" title="隐藏标注与文字"><i data-icon="eye"></i></button>
+      <div class="tool">
+        <button id="in" aria-label="放大" title="放大"><i data-icon="plus"></i></button>
+        <button id="out" aria-label="缩小" title="缩小"><i data-icon="minus"></i></button>
+        <button id="reset" aria-label="重置视角" title="重置视角"><i data-icon="focus"></i></button>
+      </div>
+    </div>
+    <div class="hint"><i data-icon="move"></i><span id="drag">拖动视角</span><em></em><i data-icon="mouse"></i><span>滚轮缩放</span></div>
+    <button id="saveModel"><i data-icon="download"></i>导出沙盘 GLB</button>
+    <nav id="chapters" aria-label="六处场景">
+      <button id="prev" aria-label="上一处"><i data-icon="left"></i></button>
+      <div id="strip"></div>
+      <button id="next" aria-label="下一处"><i data-icon="right"></i></button>
+    </nav>
+    <span id="loading">正在载入场景…</span>
+    <output role="status" hidden></output>
+  </main>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <div class="bar"><h2 id="panelTitle"></h2><button title="关闭" aria-label="关闭" data-close><i data-icon="close"></i></button></div>
+    <article></article>
+  </dialog>
+  <dialog id="document" aria-label="档案图版">
+    <div class="bar"><span></span><button title="关闭" aria-label="关闭" data-close><i data-icon="close"></i></button></div>
+    <div class="paper"><img alt="点击放大图版"></div>
+  </dialog>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
