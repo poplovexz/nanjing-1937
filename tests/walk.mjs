@@ -121,7 +121,9 @@ try{
     await picture.click()
     assert.equal(await picture.getAttribute('aria-pressed'),'true')
   }else{
-    assert.equal(await page.locator('#details a[href="'+records.numbers.url+'"]').count(),1)
+    const source=page.locator('#details a').filter({hasText:records.numbers.title})
+    assert.equal(await source.getAttribute('href'),records.numbers.url)
+    if(!evidenceFiles.length)assert.equal(await page.locator('#details .scan img').count(),0)
     await screen('archive-links')
   }
   await page.keyboard.press('Escape')
