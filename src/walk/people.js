@@ -109,14 +109,27 @@ function elsewhere(t){
 }
 const coat=[0x5d5b55,0x483c37,0x3e4850,0x42464c,0x655442,0x827568,0x474647,0x606362,0x5d403a,0x494136]
 export function people(scene){
-  const pose=cast(scene,city.castLimit,9.8,true)
+  const pose=cast(scene,city.castLimit,city.portraitRange,true)
   const far=distantCrowd(scene)
-  const obj=new T.Object3D(),rgb=new T.Color()
+  const obj=new T.Object3D(),rgb=new T.Color(),forward=new T.Vector3()
   return (t,camera,above,elapsed,clock)=>{
     const line=speech(t),near=[]
     far.count=0
+    camera.getWorldDirection(forward)
+    const halfAngle=T.MathUtils.degToRad(camera.fov/2)
+    const edge=Math.atan(Math.tan(halfAngle)*camera.aspect)
+    const side=Math.cos(edge),front=Math.sin(edge)
+    const canCull=!above&&Math.abs(forward.y)<.63
+    forward.y=0
+    forward.normalize()
     function include(p){
-      const distance=Math.hypot(p.x-camera.position.x,p.z-camera.position.z)
+      const dx=p.x-camera.position.x,dz=p.z-camera.position.z
+      if(canCull){
+        const across=Math.abs(dx*forward.z-dz*forward.x)
+        const along=dx*forward.x+dz*forward.z
+        if(along< -city.shadowMargin||across*side-along*front>city.shadowMargin)return
+      }
+      const distance=Math.hypot(dx,dz)
       if(!above&&distance<.54&&!p.sit&&!p.down&&!p.fall)return
       if(!above&&distance<(p.z<city.gate?city.quayLimit:city.actorLimit)){
         if(!p.military&&!p.apron&&!p.medic){
@@ -165,6 +178,6 @@ export function people(scene){
     sideActors(elapsed,camera.position,above).forEach(include)
     far.instanceMatrix.needsUpdate=true
     if(far.instanceColor)far.instanceColor.needsUpdate=true
-    pose(near,t,camera)
+    pose(near,t,camera,Math.min(city.detailZoomLimit,1/Math.tan(halfAngle)*Math.tan(Math.PI/6)))
   }
 }

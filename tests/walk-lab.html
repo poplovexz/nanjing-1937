@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh"><meta charset="utf-8"><base href="/"><link rel="icon" href="./seal.svg"><style>*{margin:0}canvas{display:block;width:100vw;height:100vh}</style>
 <canvas></canvas><script type="module">
+import {placeEye} from '/src/walk/viewpoints.js'
 import {createCity} from '/src/walk/world.js'
 import {duration,path} from '/src/walk/route.js'
 import {vantage,scenes} from '/src/walk/incidents.js'
@@ -29,6 +30,14 @@ window.inspectStreet=(kind,time)=>{
  town.advance(time)
  town.draw(0,time,true)
  return town.elapsed.get(s)
+}
+window.portrait=(view,capture)=>{
+ const {time}=view
+ town.guided(time)
+ placeEye(town,view)
+ town.draw(time,time,true)
+ if(capture)return town.capture(time,time).toDataURL()
+ return town.blocked(town.pos.x,town.pos.z,time)
 }
 window.inspectFrame(0)
 </script></html>

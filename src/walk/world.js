@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {optics} from './optics.js'
 import {buildStreets} from './blocks.js'
 import {plunder} from './loot.js'
 import {advanceStreets,syncGuided} from './incidents.js'
@@ -18,6 +19,7 @@ export async function createCity(canvas){
   renderer.shadowMap.enabled=true
   renderer.shadowMap.autoUpdate=false
   renderer.shadowMap.type=T.PCFShadowMap
+  const finish=optics(renderer)
   const camera=new T.PerspectiveCamera(62,1,.046,510)
   camera.rotation.order='YXZ'
   const scene=new T.Scene()
@@ -29,11 +31,11 @@ export async function createCity(canvas){
   sunlight.castShadow=true
   sunlight.shadow.mapSize.setScalar(city.shadowSize)
   sunlight.shadow.bias=-.00028
-  sunlight.shadow.normalBias=.018
+  sunlight.shadow.normalBias=.009
   sunlight.shadow.radius=2
-  const fill=new T.DirectionalLight(0xa1bcd4,.63)
+  const fill=new T.DirectionalLight(0xabc7ec,.94)
   fill.position.set(1,2,-4)
-  scene.add(sunlight,sunlight.target,fill,new T.HemisphereLight(0xe1edff,0xbba992,1.54))
+  scene.add(sunlight,sunlight.target,fill,new T.HemisphereLight(0xe1edff,0xbba992,1.41))
   const library=await finishes()
   const bounds=[]
   function solid(x,z,width,depth,enabled){
@@ -48,7 +50,7 @@ export async function createCity(canvas){
   const heat=fire(scene,blocks.flames)
   const ash=driftingAsh(scene,blocks.flames)
   const pos=path(0),elapsed=new Map()
-  let above=false,low=false,dragZoom=1,previous=-1,previousAbove,atX,atZ
+  let above=false,low=false,dragZoom=1,previous=-1,previousAbove,atX,atZ,lastZoom
   const view=new T.Vector2()
   const [left,right,north,south]=city.walls
   const blocked=(x,z,t)=>bounds.some(b=>Math.abs(x-b.x)<b.w&&Math.abs(z-b.z)<b.d&&(!b.enabled||b.enabled(t)))
@@ -68,7 +70,7 @@ export async function createCity(canvas){
     camera.aspect=w/h
     camera.updateProjectionMatrix()
   }
-  function draw(t,clock,force=false){
+  function draw(t,clock,force=false,exporting=false){
     const {x,z,yaw,pitch}=pos
     if(above){
       camera.position.set(x+13,city.skyHeight,z+51)
@@ -82,13 +84,14 @@ export async function createCity(canvas){
     scene.fog.density=above?.005:.016
     sunlight.position.set(x+19,39,z+17)
     sunlight.target.position.set(x,0,z)
-    const dirty=force||t!==previous||previousAbove!==above||Math.hypot(atX-x,atZ-z)>.31
+    const dirty=force||lastZoom!==dragZoom||t!==previous||previousAbove!==above||Math.hypot(atX-x,atZ-z)>.31
     blocks.update(pos,above)
     if(dirty){
       goods(elapsed,pos,above)
       places(t)
       crowd(t,camera,above,elapsed,clock)
       renderer.shadowMap.needsUpdate=!above
+      lastZoom=dragZoom
       previous=t
       previousAbove=above
       atX=x;atZ=z
@@ -97,7 +100,8 @@ export async function createCity(canvas){
     ash(clock)
     heat(clock,local('river',t),pos,elapsed)
     sea(clock,camera,renderer,above)
-    renderer.render(scene,camera)
+    if(above||low&&!exporting)renderer.render(scene,camera)
+    else finish(scene,camera,dragZoom,exporting)
   }
   function capture(t,clock,place=storyAt(t)){
     const {width,height}=settings.frame
@@ -108,7 +112,7 @@ export async function createCity(canvas){
     try{
       camera.aspect=width/height
       renderer.setSize(width,height,false)
-      draw(t,clock,true)
+      draw(t,clock,true,true)
       ctx.drawImage(canvas,0,0)
       ctx.shadowColor='black'
       ctx.shadowBlur=10

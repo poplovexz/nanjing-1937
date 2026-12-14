@@ -1,6 +1,7 @@
 import './style.css'
 import {createElement,Map,BookOpen,Camera,Maximize,CircleHelp,EyeOff,Footprints,Navigation2,Mouse,Volume2,VolumeX,
   SlidersHorizontal,Play,Pause,SkipBack,SkipForward,Route,X,Layers3,PersonStanding,RotateCcw} from 'lucide'
+import {viewpoints,placeEye} from './viewpoints.js'
 import {createCity} from './world.js'
 import {indexLabel} from '../config.js'
 import {mixer,audioPanel} from '../tour/mix.js'
@@ -23,6 +24,7 @@ const branches=pocketMix(bus,notify)
 let t=startT,at=0,running=false,manual=false,started=false,muted=false,waiting=false
 let town,lastTick=0,toastTimer,needs=true,grab=false,dragging=false,resume=false,previous='',lastUI='',priorLine
 const pressed=new Set()
+let viewIndex=-1
 let nearby,branchRunning=false,returnRunning=false,branchTime=0,idle=false
 const active=()=>running||branchRunning||idle
 let stickX=0,stickY=0,dx=0,dy=0
@@ -110,6 +112,7 @@ function play(){
   needs=true
 }
 function jump(time,run=true){
+  leaveView()
   nearby=null;town.elapsed.clear()
   pause()
   t=Math.min(duration,Math.max(time,0))
@@ -119,6 +122,22 @@ function jump(time,run=true){
   if(run&&t<duration)play()
   update()
 }
+function leaveView(){
+  if(viewIndex<0)return
+  viewIndex=-1
+  town.zoom(0)
+  $('#notice').hidden=true
+}
+function closeup(view){
+  jump(view.time,false)
+  if(town.above)town.toggle()
+  manual=true
+  viewIndex=viewpoints.indexOf(view)
+  placeEye(town,view)
+  town.draw(t,at,true)
+  notify(view.title+' · 已暂停，按空格或点播放继续')
+  update()
+}
 function free(){
   manual=true
   if(!started){at=t;play()}
@@ -126,6 +145,7 @@ function free(){
 }
 function switchMode(){
   if(manual){
+    leaveView()
     nearby=null;branchRunning=false;branches.stop()
     manual=false
     if(waiting)t=storyAt(t).end
@@ -179,6 +199,7 @@ function onMove(dt){
   }
 }
 function visit(s){
+  leaveView()
   if(town.above)town.toggle()
   town.zoom(0)
   pause()
@@ -242,7 +263,7 @@ function input(){
     pressed.clear()
     let selected=false
     showPanel(item,item==='map'?storyAt(t):nearby??storyAt(t),town.pos,time=>{selected=true;jump(time)},
-      s=>{selected=true;visit(s)})
+      s=>{selected=true;visit(s)},view=>{selected=true;closeup(view)})
     panel.onclose=()=>{if(was&&!selected)play()}
   }
   bar.onpointerdown=()=>{resume=running;grab=true;pause()}
@@ -256,6 +277,10 @@ function input(){
     if(panel.open||e.altKey||e.ctrlKey||e.metaKey)return
     if(e.code.startsWith('Arrow')&&e.target.type==='range')return
     if(e.code==='Escape'){stage.classList.remove('hide');return}
+    if(e.code==='KeyC'){
+      if(!e.repeat)closeup(viewpoints[(viewIndex+1)%viewpoints.length])
+      return
+    }
     if(e.code==='KeyR'){if(!e.repeat)replayStreet();return}
     if(keys[e.code]){
       e.preventDefault()
@@ -349,7 +374,10 @@ async function boot(){
   town=await createCity(screen)
   town.guided(t)
   input()
-  town.draw(t,0,true)
+  const id=new URLSearchParams(location.search).get('view')
+  const view=viewpoints.find(v=>v.id===id)
+  if(view)closeup(view)
+  else town.draw(t,0,true)
   update()
   $('#loader').hidden=true
   requestAnimationFrame(frame)

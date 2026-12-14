@@ -3,7 +3,7 @@ import {randomSeries} from './score.js'
 
 // Generate a mipmapped, tileable noise field just once per viewer.
 let patina
-function textile(){
+export function textile(){
   if(patina)return patina
   const resolution=512
   const yarn=document.createElement('canvas')
@@ -33,16 +33,16 @@ export function weather(material,cloth=false){
   material.onBeforeCompile=program=>{
     program.uniforms.textureA={value:textile()}
     program.vertexShader='varying vec3 vp;\n'+program.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nvp='+(cloth?'position;':'(instanceMatrix*vec4(position,1.)).xyz;'))
+      '#include <begin_vertex>\nvp='+(cloth?'position*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));':'(instanceMatrix*vec4(position,1.)).xyz;'))
     const sample=cloth?
-      'vec2 surface=vec2(vp.x*.6+vp.z*.53,vp.y*.81+vp.z*.89);':
+      'vec2 surface=vec2(vp.x*1.16+vp.z*.95,vp.y*1.32+vp.z*.58);':
       'vec2 surface=vec2(vp.x*.36+vp.z*.091+vp.y*.14,vp.y*.36+vp.z*.31);'
-    const amount=cloth?'1.06':'1.12'
+    const amount=cloth?'1.23':'1.12'
     const detail=`
       #include <color_fragment>
       ${sample}
       float stain=texture2D(textureA,surface).r*.68+texture2D(textureA,surface*.263).r*.32;
-      ${cloth?'float thread=sin(surface.y*494.+stain*2.)*.034+cos(surface.x*375.)*.022; stain+=thread*(1.-smoothstep(.002,.022,length(fwidth(surface))));':''}
+      ${cloth?'float thread=sin(surface.y*1718.+stain*3.)*.063+cos(surface.x*1567.+surface.y*572.)*.046; stain+=thread*(1.-smoothstep(.001,.005,length(fwidth(surface))));':''}
       diffuseColor.rgb*=clamp(.96+${amount}*(stain-.5),.46,1.34);
     `
     program.fragmentShader='uniform sampler2D textureA; varying vec3 vp;\n'+program.fragmentShader.replace('#include <color_fragment>',detail)

@@ -1,6 +1,8 @@
 import {weather} from './surface.js'
 import * as T from 'three'
 import {costumes} from './costume.js'
+import {headStyles,skinMaterial} from './portrait.js'
+import {tunics,trousers as fatigues} from './uniform.js'
 import {events,mix,ramp,tau} from './score.js'
 const vec=(...args)=>new T.Vector3(...args)
 const up=vec(0,1,0),one=vec(1,1,1)
@@ -48,17 +50,51 @@ function solve(a,b,lenA,lenB,pole){
   return a.clone().addScaledVector(delta,x).addScaledVector(dir,h)
 }
 
-export function cast(scene,capacity,detailDistance=15,extended=false){
+const patterns=new Map()
+const extras=['boot','leather','shoe','left','leftGrip','right','rightGrip']
+const proportions={head:.683,neck:.566,shoulder:.19,upperArm:.073,forearm:.064,wrist:.257}
+const kit=['service','field','cover','veteran','service','cover','field']
+function wardrobe(extended){
+  if(patterns.has(extended))return patterns.get(extended)
   const assets=costumes(extended)
-  for(const age of ['old','cap','young','service',...(extended?['woman','nurse','elder']:[])])assets[age+'Far']=cluster(assets[age],.016)
+  for(const age of headStyles)assets[age+'Far']=cluster(assets[age],.013)
+  for(const name of ['jacket','coat','pack','arm','thigh','forearm','calf',...(extended?['winter']:[])]){
+    assets[name+'Far']=cluster(assets[name],['arm','thigh','calf','forearm'].includes(name)?.31:.033)
+  }
+  const neck=new T.SphereGeometry(1,18,12)
+  neck.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(neck.attributes.position.count*3).fill(1),3))
+  assets.neck=neck
   const ring=new T.TorusGeometry(1,.15,6,20)
   ring.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(ring.attributes.position.count*3).fill(1),3))
   assets.cord=ring
+  for(const name of extras)assets[name+'Far']=cluster(assets[name],.022)
+  patterns.set(extended,assets)
+  return assets
+}
+export function cast(scene,capacity,detailDistance=15,extended=false){
+  const assets=wardrobe(extended)
   const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   weather(material,true)
+  const wool=new T.MeshStandardMaterial({vertexColors:true,roughness:.89,side:T.DoubleSide})
+  weather(wool,true)
+  const faces=skinMaterial()
+  const hide=new T.MeshStandardMaterial({vertexColors:true,roughness:.77,side:T.DoubleSide})
+  const bare=new Set(['neck','left','leftGrip','right','rightGrip','mouth'])
   const bin={}
-  for(const [name,geometry] of Object.entries(assets)){
-    const inst=new T.InstancedMesh(geometry,material,capacity*2)
+  for(const [name,source] of Object.entries(assets)){
+    const portrait=headStyles.includes(name)
+    // Only expressions change between casts. Reuse the immutable vertex buffers.
+    const geometry=portrait?new T.BufferGeometry():source
+    if(portrait){
+      geometry.setIndex(source.index)
+      for(const [key,attr] of Object.entries(source.attributes))geometry.setAttribute(key,attr)
+    }
+    const finish=portrait?faces:name.endsWith('Far')?material:bare.has(name)?hide:wool
+    const inst=new T.InstancedMesh(geometry,finish,capacity*2)
+    if(portrait){
+      geometry.setAttribute('expression',new T.InstancedBufferAttribute(new Float32Array(capacity*8),4))
+      geometry.setAttribute('glance',new T.InstancedBufferAttribute(new Float32Array(capacity*2),1))
+    }
     inst.frustumCulled=false
     inst.name=name
     inst.count=0
@@ -76,10 +112,12 @@ export function cast(scene,capacity,detailDistance=15,extended=false){
   const contact=new T.InstancedMesh(new T.PlaneGeometry(1,1),shade,capacity)
   contact.frustumCulled=false
   scene.add(contact)
-  function part(name,color,matrix){
+  function part(name,color,matrix,blink=0,speak=0,emotion=0,seed=0,glance=0){
     const mesh=bin[name]
     const i=mesh.count++
     if(i>=mesh.instanceMatrix.count)throw Error('Exceeded cast size')
+    mesh.geometry.attributes.expression?.setXYZW(i,blink,speak,emotion,seed)
+    mesh.geometry.attributes.glance?.setX(i,glance)
     mesh.setColorAt(i,tint.set(color))
     mesh.setMatrixAt(i,matrix)
   }
@@ -89,12 +127,19 @@ export function cast(scene,capacity,detailDistance=15,extended=false){
     const rot=new T.Quaternion().setFromUnitVectors(up,axis.normalize())
     part(type,color,transform(a,rot,vec(r,len,r)))
   }
+  let detailScale=1
   function draw(s,t,camera){
     const {id,x,z,yaw,military=false,walk=0,sit=0,down=0,bind=0,wave=0,bend=0,look=0,floor=0}=s
-    const head=s.female?s.medic?'nurse':s.elder?'elder':'woman':military?'service':id%6===1?'old':id%3===0?'cap':'young'
-    const clothes=s.fabric??(s.medic?0xe3ded1:s.apron?0xc5b9a2:military?0x89744d:colors[id%colors.length])
-    const trousers=military?0x6d603f:colors[(id*7+4)%colors.length]
-    const size=military?1.02:s.size??(1+.047*Math.sin(id*41.72))
+    const head=military?kit[id%kit.length]:s.female?s.medic?'nurse':s.elder?'elder':id%3?'woman':'matron':
+      id%6===1?'old':id%3===0?'cap':id%2?'worker':'young'
+    const clothes=s.fabric??(s.medic?0xe3ded1:s.apron?0xc5b9a2:military?tunics[id%tunics.length]:colors[id%colors.length])
+    const trousers=s.medic?0x9a9991:military?fatigues[id%fatigues.length]:colors[(id*7+4)%colors.length]
+    const size=military?1.01+.034*Math.sin(id*2.88):s.size??(1+.047*Math.sin(id*41.72))
+    const depth=Math.hypot(camera.position.x-x,camera.position.z-z)
+    const relative=depth/(detailScale*detailDistance)
+    const lod=relative>1?'Far':''
+    const accessory=relative>.53?'Far':''
+    const sleeve=relative>.78?'Far':''
     const phase=id*1.75
     const gait=s.strideTime??t
     const fall=s.fall??0,kneel=s.kneel??0
@@ -102,23 +147,30 @@ export function cast(scene,capacity,detailDistance=15,extended=false){
     const breath=Math.sin(t*2.45+phase)*alive
     const sw=walk*Math.sin(gait*Math.PI/events.step+phase)
     const slump=s.direction??(id%2?1:-1)
-    const hipY=mix(mix(.919-.012*Math.abs(sw),.162,sit)+.036*down-.197*ramp(.1,.95,bend)-kneel*.437,.181,fall)
-    const root=transform(vec(x,floor,z),[0,yaw,0],vec(size*(s.width??1),size,size))
+    const shift=Math.sin(phase)*.019*(1-Math.min(1,walk))*alive*(1-bind)
+    const hipY=mix(mix(.911-.027*Math.abs(sw),.162,sit)+.036*down-.197*ramp(.1,.95,bend)-kneel*.437,.181,fall)
+    const root=transform(vec(x,floor,z),[0,yaw,0],vec(size*(s.width??1)*(s.female?.878:.922),size,size*.908))
     contact.setMatrixAt(contact.count++,root.clone().multiply(transform(vec(0,.021,.045+fall*.29+down*.23),[-Math.PI/2,0,0],vec(1.19+fall+down,1.09+sit+fall,1))))
-    const pelvis=transform(vec(.017*sw,hipY,0))
+    const pelvis=transform(vec(.023*sw+shift,hipY,.007*walk))
     const rotation=mix(.049+.09*walk+.17*sit+.006*breath+bend-.39*(s.flinch??0),.24+(id%4)*.13,down)
     const roll=(s.flinch??0)*slump*.23+slump*fall*(1.638+.048*Math.cos(phase))+slump*down*(1.66+.073*Math.sin(phase))
-    const spine=pelvis.clone().multiply(transform(vec(),[rotation,-sw*.115,roll]))
+    const spine=pelvis.clone().multiply(transform(vec(),[rotation+.041*alive*(military?.44:1),-sw*.128+shift*4,roll+shift*1.35]))
     const body=root.clone().multiply(spine)
     const coatTint=military?identity:clothes
-    part(military?'coat':s.winter?'winter':'jacket',coatTint,body)
-    const twist=look*alive+(.14+.15*sit)*Math.sin(t*.91+phase)*alive
-    const headNod=(s.talk??0)*.047-.28*rotation+.094+.048*breath+.17*bind
-    const headAt=body.clone().multiply(transform(vec(0,.678+.004*breath,.023),
-      [headNod,twist,.023*breath],vec(s.female?.914:.97+.07*Math.cos(id),1,1)))
-    const distant=camera.position.distanceToSquared(point(headAt,0,0,0))>detailDistance**2
-    part(head+(distant?'Far':''),identity,headAt)
-    if(s.talk>.08&&extended)part('mouth',identity,headAt.clone().multiply(transform(vec(0,-.066,.105),[0,0,0],vec(1,s.talk,1))))
+    part((military?'coat':s.winter?'winter':'jacket')+lod,coatTint,body)
+    if(military&&id%3!==2)part('pack'+lod,identity,body)
+    const glance=Math.sin(.76*t+phase)*Math.sin(t*1.34+2*phase)
+    const twist=look*alive-3*shift+((.14+.15*sit)*Math.sin(t*.91+phase)+.11*glance)*alive
+    const headNod=(s.talk??0)*.047-.28*rotation+.085+.034*breath+.17*bind+.021*glance*alive
+    const headAt=body.clone().multiply(transform(vec(0,proportions.head+.004*breath,.044),
+      [headNod-.057,twist,.022*breath-1.68*shift],vec((s.female?1.283:1.157+.053*Math.cos(id))/(s.width??1),1.067,1.13)))
+    const blinkCycle=(t+.343*id)%(3.25+.56*Math.sin(phase))
+    const blink=1-alive*Math.min(1,Math.abs(blinkCycle-.21)/.088)
+    const neckAt=body.clone().multiply(transform(vec(0,proportions.neck,.014),[.14,0,0],vec(.067,.102,.069)))
+    part('neck',s.female?0xb88870:0xa4735a,neckAt)
+    const frown=military?.67+.13*glance:s.shield||s.plead?-.87:-.29
+    part(head+lod,identity,headAt,blink,s.talk??0,frown,Math.sin(phase*1.48),glance*alive)
+    if(s.talk>.08&&extended)part('mouth',identity,headAt.clone().multiply(transform(vec(0,-.068,.107),[0,0,0],vec(1,s.talk,1))))
     if(s.female||s.medic)part('apron',clothes,body)
     if(s.parcel||s.bowl)part(s.parcel?'roll':'bowl',identity,body.clone().multiply(transform(vec(0,.15,.349))))
     const wr=[]
@@ -129,7 +181,7 @@ export function cast(scene,capacity,detailDistance=15,extended=false){
       const footZ=cycle<.5?.25-cycle:.5*swing-.25
       const lift=cycle<.5?0:.116*Math.sin((cycle-.5)*tau)
       const a=point(pelvis,.099*side,0,0)
-      const foot=vec(side*(.123+sit*.054),.084+walk*lift,mix(footZ*walk,.64+.047*Math.cos(phase),sit))
+      const foot=vec(side*(.122+sit*.054+(military?.023:0)),.084+walk*lift,mix(footZ*walk+shift*side*3,.64+.047*Math.cos(phase),sit))
       foot.lerp(vec(.12*side+slump*.136,.085,.805),down)
       foot.lerp(vec(side*.157,.091,-.431),kneel)
       foot.lerp(vec(.094*side+slump*(.19+.52*Math.abs(Math.cos(phase))),.093,.59+.153*Math.sin(phase)),fall)
@@ -137,16 +189,18 @@ export function cast(scene,capacity,detailDistance=15,extended=false){
       knee.lerp(vec(.17*side+slump*.16,.107,.402),down)
       knee.lerp(vec(.151*side,.086,.09),kneel)
       knee.lerp(vec(.078*side+slump*.116,.117,.425),fall)
-      joint('thigh',trousers,point(root,...knee.toArray()),point(root,...a.toArray()),.098*size)
-      joint('calf',trousers,point(root,...foot.toArray()),point(root,...knee.toArray()),(military?.077:.087)*size)
-      const footFrame=transform(foot,[lift*walk,-side*.14,0])
-      part('shoe',identity,root.clone().multiply(footFrame))
+      joint('thigh'+sleeve,trousers,point(root,...knee.toArray()),point(root,...a.toArray()),.087*size)
+      joint('calf'+sleeve,trousers,point(root,...foot.toArray()),point(root,...knee.toArray()),(military?.077:.087)*size)
+      const footFrame=transform(foot,[lift*walk,side*(.112+shift),0])
+      part((military?'leather':'shoe')+accessory,identity,root.clone().multiply(footFrame))
       if(military){
         const bendLeg=new T.Quaternion().setFromUnitVectors(up,knee.clone().sub(foot).normalize())
-        part('boot',identity,root.clone().multiply(transform(foot,bendLeg)))
+        part('boot'+accessory,identity,root.clone().multiply(transform(foot,bendLeg)))
       }
-      const shoulder=point(spine,.199*side,.451,0)
-      const marching=point(spine,side*.27,-.102+.045*Math.abs(sw),.085-walk*footZ*.93)
+      const shoulder=point(spine,proportions.shoulder*side,.423+.013*sw*side,.013)
+      const swingOffset=.5+.5*Math.cos(phase+side)
+      const marching=point(spine,side*(proportions.wrist+.008*breath),
+        -.102+.046*Math.abs(sw)+.024*swingOffset,.045+.09*swingOffset-walk*footZ*.94+.012*breath)
       const resting=point(spine,side*.173,.161,.419)
       const bound=point(spine,side*.05,.037,-.222)
       const hand=marching.lerp(resting,sit).lerp(bound,bind)
@@ -177,20 +231,25 @@ export function cast(scene,capacity,detailDistance=15,extended=false){
       const elbow=solve(shoulder,hand,.299,.283,vec(side*.65,-.82,-.88))
       elbow.y=Math.max(.083,elbow.y)
       const world=v=>v.clone().applyMatrix4(root)
-      joint('arm',clothes,world(elbow),world(shoulder),.083*size)
+      joint('arm'+sleeve,clothes,world(elbow),world(shoulder),proportions.upperArm*size)
       if(s.band&&side===-1){
         const angle=new T.Quaternion().setFromUnitVectors(up,shoulder.clone().sub(elbow).normalize())
         part('band',identity,root.clone().multiply(transform(elbow.clone().lerp(shoulder,.64),angle)))
       }
-      joint('forearm',clothes,world(hand),world(elbow),.072*size)
+      joint('forearm'+sleeve,clothes,world(hand),world(elbow),proportions.forearm*size)
       const handDirection=hand.clone().sub(elbow).normalize()
       const rot=new T.Quaternion().setFromUnitVectors(vec(0,-1,0),handDirection)
-      part('hand',identity,root.clone().multiply(transform(hand,rot)))
+      const grip=s.parcel||s.grab>.42||s.hold>.4||s.carry||s.write||s.serve!==undefined||s.bind>.8||military&&s.lunge>.12
+      const palm=(side<0?'left':'right')+(grip?'Grip':'')
+      const relax=grip?.06:.24+.12*swingOffset
+      rot.multiply(new T.Quaternion().setFromAxisAngle(vec(1,0,0),relax))
+      part(palm+accessory,identity,root.clone().multiply(transform(hand,rot)))
       wr.push(hand)
     }
     if(bind>.88)part('cord',0xb6a27b,root.clone().multiply(transform(wr[0].lerp(wr[1],.5),[1.03,0,0],vec(.103,.054,.067))))
   }
-  return (list,t,camera)=>{
+  return (list,t,camera,quality=1)=>{
+    detailScale=quality
     for(const b of Object.values(bin))b.count=0
     contact.count=0
     for(const s of list)draw(s,s.clock??t,camera)
@@ -198,6 +257,11 @@ export function cast(scene,capacity,detailDistance=15,extended=false){
     for(const b of Object.values(bin)){
       b.instanceMatrix.needsUpdate=true
       if(b.instanceColor)b.instanceColor.needsUpdate=true
+      const expression=b.geometry.attributes.expression
+      if(expression&&b.count){
+        expression.needsUpdate=true
+        b.geometry.attributes.glance.needsUpdate=true
+      }
     }
   }
 }

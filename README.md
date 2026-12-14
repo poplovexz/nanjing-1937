@@ -29,12 +29,31 @@ npm run dev
 | 步行主线、人物台词、镜头 | [story.json](src/walk/story.json)、[route.js](src/walk/route.js) |
 | 街口与支巷的事件分布、触发范围 | [incidents.js](src/walk/incidents.js) |
 | 人物动作、走位、街上人群 | [people.js](src/walk/people.js)、[actions.js](src/walk/actions.js)、[passing.js](src/walk/passing.js) |
+| 人物头部、发型、表情、动作 | [portrait.js](src/film/portrait.js)、[figures.js](src/film/figures.js) |
+| 军服和帽徽、日常衣物、手与鞋 | [uniform.js](src/film/uniform.js)、[costume.js](src/film/costume.js)、[accessories.js](src/film/accessories.js) |
+| 人物近景、镜头与光影 | [viewpoints.js](src/walk/viewpoints.js)、[optics.js](src/walk/optics.js)、[world.js](src/walk/world.js) |
 | 房屋、江水、火势 | [blocks.js](src/walk/blocks.js)、[river.js](src/walk/river.js)、[smoke.js](src/walk/smoke.js) |
 | 支巷配音文本、配音生成 | [side.json](src/walk/side.json)、[dub.py](scripts/tour/dub.py) |
 | 六处独立场景 | [src/tour](src/tour)、[src/explore](src/explore) |
 | 中方史料索引与场景说明 | [sources.js](src/sources.js)、[chapters.js](src/chapters.js)、[reader.js](src/walk/reader.js) |
 
 修改台词会改变字幕，已经录制的 MP3 需要另行更新。若修改主线时长，请同时重建声音和时长表。下文列出了资源重建命令。
+
+## 在街上近看人物
+
+打开步行地图，选择“城南人物近景”，也可以按 C 依次切换四个位置。画面会暂停，拖动环顾、滚轮改变视野，按空格继续播放。点击“回到路线”恢复跟随。链接可使用 `?view=guard`、`?view=crowd`、`?view=onlookers`、`?view=cloth`。每个入口使用同一座城、同一组人物和同一条时间轴。
+
+服装轮廓参照[南京大学档案馆图 4 所示的 1937 年 12 月 17 日日军入城式](https://historymuseum.nju.edu.cn/info/1201/70961.htm)。立领、领章与竖式肩章的时代区分参考[军服考辨文章](https://www.thepaper.cn/newsDetail_forward_3225226)，帽盔上的星形标记参考[南京考古报道](https://www.zgjssw.gov.cn/shixianchuanzhen/nanjing/202504/t20250403_8473003.shtml)。入城式照片只用于比较服装外形，不证明街口事件的经过。模型的具体衣色、磨损、个人装束、表情、动作均为美术推演，不据以识别军衔、部队或个人。
+
+人物使用成人头部网格和 [MakeHuman 系统素材中的六份 CC0 面部纹理](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html)。仓库已包含处理好的网格和图集。需要重做时，先运行下列命令。最后一个参数指向解压后包含 `skins/` 的目录。脚本只提取面部区域。
+
+```bash
+python3 scripts/film/heads.py .cache/heads
+python3 scripts/film/heads.py .cache/heads --female
+node scripts/film/atlas.mjs /path/to/unpacked/assets
+```
+
+保持开发服务器运行，执行 `node tests/characters.mjs` 可检查头部、全身、服装、近景链接和交互。用 `node tests/portraits.mjs guard crowd onlookers cloth` 从网页导出四张带有复原标注的 4K 图。镜头拉近后会按画面中心的距离调整景深，俯瞰与低负载模式会简化实时光影。4K 指导出的像素尺寸。
 
 ## 构建与协作
 
@@ -45,7 +64,7 @@ npm run dev
 
 ## 许可和素材
 
-原创代码采用 [MIT 许可](LICENSE)，可修改和再发布，请保留许可文本。第三方依赖、图像、录音和史料不自动适用代码许可。三维表面材质来自 Poly Haven，头部网格源自 MakeHuman。具体来源见下文及[第三方声明](public/NOTICE.txt)。
+原创代码采用 [MIT 许可](LICENSE)，可修改和再发布，请保留许可文本。第三方依赖、图像、录音和史料不自动适用代码许可。三维表面材质来自 Poly Haven，头部网格和面部纹理源自 MakeHuman。具体来源见下文及[第三方声明](public/NOTICE.txt)。
 
 公开源码保留史料题名、说明和发布机构链接，不附第三方档案扫描件、照片及示意图。若持有可使用的本地图版，可按 [sources.js](src/sources.js) 中的文件名放进 `public/evidence/` 后重启开发服务。该目录由 Git 忽略，但本地构建会包含这些文件，请在分享构建产物前核对。
 

@@ -29,7 +29,7 @@ const screen=async(name)=>{
   const shot=await page.screenshot({type:'jpeg',quality:93})
   await sharp(shot).resize({width:1120,withoutEnlargement:true}).toFile(resolve(qa,name+'.jpg'))
 }
-try{
+async function check(){
   await page.waitForSelector('#loader[hidden]',{state:'attached'})
   await page.waitForFunction(()=>[...document.querySelectorAll('audio')].every(a=>a.readyState>=2))
   const tracks=await page.locator('audio').evaluateAll(nodes=>nodes.map(a=>[a.duration,a.volume]))
@@ -79,6 +79,11 @@ try{
       console.log(kind,'map, audio caption, sources ok')
     }
     await seek(0)
+    if(process.argv.includes('--branches-only')){
+      assert.deepEqual(errors,[])
+      console.log('branch QA passed')
+      return
+    }
   }
   await click(process.argv.includes('--branch')?'play':'begin')
   await page.waitForFunction(()=>document.querySelectorAll('audio').length===3&&
@@ -179,4 +184,5 @@ try{
   }
   assert.deepEqual(errors,[])
   console.log('walk QA passed')
-}finally{await browser.close()}
+}
+try{await check()}finally{await browser.close()}

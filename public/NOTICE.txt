@@ -1,3 +1,13 @@
+Character data
+
+The facial meshes in src/film/heads.json and women.json are derived from
+MakeHuman HM08 and adult macro targets, under CC0. See scripts/film/heads.py.
+The face atlas in src/film/portraits.webp contains only crops of the
+young, middleage and old asian male and female skins from the MakeHuman
+system assets pack. Author: makehuman_system. License: CC0.
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+https://creativecommons.org/publicdomain/zero/1.0/
+
 Nanjing 1937 original source code
 The MIT License
 

@@ -12,6 +12,7 @@ public/evidence/
 .DS_Store
 __pycache__/
 .venv/
+.cache/
 .vscode/
 .idea/
 playwright-report/

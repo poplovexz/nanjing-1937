@@ -11,6 +11,7 @@ export const city={
   grids:[[84,105],[59,76],[33,51],[7,25],[-19,-1],[-45,-27],[-66,-54]],
   columns:[10,24,38,54],depth:8,gate:-49,gateGap:5.4,seed:193712,
   streetWidth:12,blockWidth:6.3,limit:33,actorLimit:29,quayLimit:42,castLimit:420,crowdLimit:1152,
+  portraitRange:9.8,shadowMargin:4.2,detailZoomLimit:1.5,
   eye:1.59,step:2.35,run:4.9,skyHeight:63,renderScale:1.45,
   motionPixels:1920*1080,lowPixels:1100*632,shadowSize:2048,shadowExtent:24
 }
