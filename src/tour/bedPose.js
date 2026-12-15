@@ -9,12 +9,14 @@ export const fit={
   across:{elbowOffset:.019,spread:.124,reach:.148,drift:.013,slope:.205,level:.245},
   lower:{elbowOffset:-.021,spread:.145,reach:.015,drift:.016,slope:.64,level:.258},
   beside:{elbowOffset:-.016,spread:.343,reach:-.111,drift:.011,slope:Math.PI/2,level:.058},
+  chest:{height:.218,shift:.356},
   elbowRadius:.089,breath:.0065,phaseStep:2.63,
   head:{height:.18,shift:.05,scale:[1.062,1.035,1.066],incline:.223,roll:.175,drift:.128,lift:.0013},
   hand:{end:.174,span:.078,blend:.048,shadow:.26,compression:.001}
 }
 
 export const patientName=id=>`卧床患者 · 头部 ${id+1}`
+export const gownName=id=>`卧床患者 · 病衣 ${id+1}`
 export const patientPhase=id=>id*fit.phaseStep
 const up=new T.Vector3(0,1,0)
 export function restingArms(spec,id,phase){

@@ -1,4 +1,7 @@
 import {atmosphereCues} from './echo.js'
+import {armLength,fitSleeve} from './sleeves.js'
+import {smockPose} from './smock.js'
+import {woven} from './weave.js'
 import {weather} from './surface.js'
 import * as T from 'three'
 import {propPose,forCostume} from './wardrobe.js'
@@ -63,6 +66,9 @@ function wardrobe(extended){
   for(const name of ['jacket','coat','pack','arm','thigh','forearm','calf',...(extended?['winter']:[])]){
     assets[name+'Far']=cluster(assets[name],['arm','thigh','calf','forearm'].includes(name)?.31:.033)
   }
+  // Near arms share a single continuous sleeve. Only distant arms use two segments.
+  delete assets.arm
+  delete assets.forearm
   const neck=new T.SphereGeometry(1,32,20)
   const v=neck.attributes.position,shade=[]
   for(let i=0;i<v.count;i++){
@@ -90,6 +96,8 @@ export function cast(scene,capacity,detailDistance=15,extended=false){
   weather(material,true)
   const wool=new T.MeshStandardMaterial({vertexColors:true,roughness:.89,side:T.DoubleSide})
   weather(wool,true)
+  const fabric=woven('twill')
+  const wovenParts=new Set(['thigh','calf','jacket','winter','coat','apron','smock','sleeves'])
   const faces=skinMaterial()
   const hide=new T.MeshStandardMaterial({vertexColors:true,roughness:.77,side:T.DoubleSide})
   const bare=new Set(['neck',...extras.filter(key=>/^(left|right)/.test(key))])
@@ -102,12 +110,15 @@ export function cast(scene,capacity,detailDistance=15,extended=false){
       geometry.setIndex(source.index)
       for(const [key,attr] of Object.entries(source.attributes))geometry.setAttribute(key,attr)
     }
-    const finish=portrait?faces:name.endsWith('Far')?material:bare.has(name)?hide:wool
+    const finish=portrait?faces:name.endsWith('Far')?material:bare.has(name)?hide:wovenParts.has(name)?fabric:wool
     const inst=new T.InstancedMesh(geometry,finish,capacity*2)
     if(portrait){
       geometry.setAttribute('expression',new T.InstancedBufferAttribute(new Float32Array(capacity*8),4))
       geometry.setAttribute('glance',new T.InstancedBufferAttribute(new Float32Array(capacity*2),1))
     }
+    // Initialise the shared morph texture at full capacity before culling.
+    const targets=geometry.morphAttributes.position
+    if(targets?.length)inst.setMorphAt(0,{morphTargetInfluences:new Array(targets.length).fill(0)})
     inst.frustumCulled=false
     inst.name=name
     inst.count=0
@@ -168,10 +179,14 @@ export function cast(scene,capacity,detailDistance=15,extended=false){
     const {hold:emphasis=0,jolt=0}=s.beat??{}
     const rotation=mix(.049+.046*emphasis-.121*jolt+.09*walk+.17*sit+.006*breath+bend-.39*(s.flinch??0),.24+(id%4)*.13,down)
     const roll=(s.flinch??0)*slump*.23+slump*fall*(1.638+.048*Math.cos(phase))+slump*down*(1.66+.073*Math.sin(phase))
-    const spine=pelvis.clone().multiply(transform(vec(),[rotation+.041*alive*(military?.44:1),-sw*.128+shift*4,roll+shift*1.35]))
+    const tilt=rotation+.041*alive*(military?.44:1)
+    const spine=pelvis.clone().multiply(transform(vec(),[tilt,-sw*.128+shift*4,roll+shift*1.35]))
     const body=root.clone().multiply(spine)
     const coatTint=military?identity:clothes
-    part((military?'coat':s.winter?'winter':'jacket')+lod,coatTint,body)
+    if(extended&&s.medic){
+      bin.smock.setMorphAt(bin.smock.count,smockPose(tilt,walk))
+      part('smock',clothes,body)
+    }else part((military?'coat':s.winter?'winter':'jacket')+lod,coatTint,body)
     if(military&&id%3!==2)part('pack'+lod,identity,body)
     const glance=Math.sin(.76*t+phase)*Math.sin(t*1.34+2*phase)
     const twist=look*alive-3*shift+((.14+.15*sit)*Math.sin(t*.91+phase)+.11*glance)*alive
@@ -184,7 +199,7 @@ export function cast(scene,capacity,detailDistance=15,extended=false){
     part('neck',s.female?0xc5987e:0xaa7e65,neckAt)
     const frown=military?.67+.13*glance:s.shield||s.plead?-.87:-.29
     part(head+lod,identity,headAt,blink,s.talk??0,frown,Math.sin(phase*1.48),glance*alive)
-    if(s.female||s.medic)part('apron',clothes,body)
+    if(s.female&&!s.medic)part('apron',clothes,body)
     if(s.parcel||s.bowl)part(s.parcel?'roll':'bowl',identity,body.clone().multiply(transform(vec(0,.15,.349))))
     const wr=[]
     const stage=forCostume(s)
@@ -266,15 +281,21 @@ export function cast(scene,capacity,detailDistance=15,extended=false){
         const offset=vec(-.029*side,-.078,0).applyQuaternion(wrist)
         hand.lerp(anchor.sub(offset),carrying)
       }
-      const elbow=solve(shoulder,hand,.299,.283,vec(side*.65,-.82,-.88))
+      const elbow=solve(shoulder,hand,armLength.upper,armLength.lower,vec(side*.65,-.82,-.88))
       elbow.y=Math.max(.083,elbow.y)
-      const world=v=>v.clone().applyMatrix4(root)
-      joint('arm'+sleeve,clothes,world(elbow),world(shoulder),proportions.upperArm*size)
+      if(sleeve){
+        const world=v=>v.clone().applyMatrix4(root)
+        joint('armFar',clothes,world(elbow),world(shoulder),proportions.upperArm*size)
+        joint('forearmFar',clothes,world(hand),world(elbow),proportions.forearm*size)
+      }else{
+        const fit=fitSleeve(shoulder,elbow,hand)
+        bin.sleeves.setMorphAt(bin.sleeves.count,fit)
+        part('sleeves',clothes,root.clone().multiply(fit.rotation))
+      }
       if(s.band&&side===-1){
         const angle=new T.Quaternion().setFromUnitVectors(up,shoulder.clone().sub(elbow).normalize())
         part('band',identity,root.clone().multiply(transform(elbow.clone().lerp(shoulder,.64),angle)))
       }
-      joint('forearm'+sleeve,clothes,world(hand),world(elbow),proportions.forearm*size)
       const handDirection=hand.clone().sub(elbow).normalize()
       const rot=new T.Quaternion().setFromUnitVectors(vec(0,-1,0),handDirection)
       const dressing=side===1&&s.medic&&s.tend>.51
@@ -311,6 +332,7 @@ export function cast(scene,capacity,detailDistance=15,extended=false){
     for(const b of Object.values(bin)){
       b.instanceMatrix.needsUpdate=true
       if(b.instanceColor)b.instanceColor.needsUpdate=true
+      if(b.morphTexture&&b.count)b.morphTexture.needsUpdate=true
       const expression=b.geometry.attributes.expression
       if(expression&&b.count){
         expression.needsUpdate=true

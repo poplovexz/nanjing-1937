@@ -7,9 +7,10 @@ import sharp from 'sharp'
 import {viewpoints} from '../src/walk/viewpoints.js'
 
 const home=resolve(process.env.OUTPUT_DIR??'output')
-const directory=resolve(home,'qa','ward')
+const directory=resolve(home,'qa',process.env.WARD_VIEW??'ward')
 const asset=pathToFileURL(resolve(home,'南京1937-沿街见证.html'))
-const view=viewpoints.find(v=>v.orbit)
+const view=viewpoints.find(v=>v.id===(process.env.WARD_VIEW??'face'))
+assert(view?.orbit)
 asset.searchParams.set('view',view.id)
 const {page,browser}=await open(1280,asset.href)
 const errors=[]
@@ -40,8 +41,8 @@ try{
   }).raw().toBuffer()
   const reds=centre.filter((_,i)=>i%3===0)
   const red=reds.reduce((sum,x)=>sum+x,0)/reds.length
-  assert(red>75,'Missing skin texture on paused first frame')
-  console.log('First frame mean face red channel',red.toFixed(1))
+  assert(red>75,'Missing texture on paused first frame')
+  console.log(view.id,'first frame mean red channel',red.toFixed(1))
   const x=viewport.width/2,y=viewport.height/2
   await page.mouse.move(x,y)
   await page.mouse.down()
@@ -60,5 +61,5 @@ try{
   await page.keyboard.press('Space')
   await page.waitForFunction(t=>Number(document.querySelector('#timebar').value)>t+1,view.time)
   assert.deepEqual(errors,[])
-  console.log('Direct face link, drag, zoom, walking, pause and playback OK')
+  console.log('Direct ward link, drag, zoom, walking, pause and playback OK')
 }finally{await browser.close()}

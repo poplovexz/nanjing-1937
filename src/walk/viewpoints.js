@@ -1,7 +1,8 @@
 // A saved walking position, in city metres. Angles are radians, zoom is a field-of-view ratio.
-import {patientName} from '../tour/bedPose.js'
+import {gownName,patientName} from '../tour/bedPose.js'
 const bedside={time:187.25,x:13.87,z:-13.64}
-const portrait={subject:patientName(3),distance:.593,verticalOffset:-.022,minimumZoom:.34,
+const nearBed=3
+const portrait={subject:patientName(nearBed),distance:.593,verticalOffset:-.022,minimumZoom:.34,
   pitchMin:-1.54,pitchMax:-.41}
 export const viewpoints=[
   {id:'guard',title:'绸缎铺前的日军',time:3.2,x:-1.65,z:97.032,yaw:-.837,pitch:-.104,zoom:.618},
@@ -12,6 +13,8 @@ export const viewpoints=[
   {id:'avenue',title:'城南街道的冬树',time:7.11,x:-1.6,z:93.41,yaw:.54,pitch:.245,zoom:1},
   {id:'ward',title:'鼓楼医院病床',...bedside,yaw:1.514,pitch:-.409,zoom:.896},
   {id:'face',title:'患者面部近看',...bedside,yaw:.62,pitch:-1.14,zoom:.581,orbit:portrait},
+  {id:'gown',title:'病衣与袖口近看',...bedside,yaw:.37,pitch:-1.16,zoom:.821,
+    orbit:{...portrait,subject:gownName(nearBed),distance:1.059,verticalOffset:-.078}},
   {id:'transfer',title:'送医与救治',time:184.6,x:17.77,z:-10.61,yaw:-1.992,pitch:-.417,zoom:.767},
   {id:'quay',title:'中山码头江岸',time:245.53,x:-2.84,z:-73.34,yaw:.94,pitch:-.142,zoom:.86}
 ]

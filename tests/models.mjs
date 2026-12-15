@@ -1,3 +1,4 @@
+import './garments.mjs'
 import assert from 'node:assert/strict'
 import './ward.mjs'
 import {readFile} from 'node:fs/promises'

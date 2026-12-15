@@ -8,6 +8,7 @@ await mkdir(directory,{recursive:true})
 const views={
   line:[[0,1,2,3],0,3.14,.91],reverse:[[0,1,4,7],2.8,3.14,.91],
   portrait:[[0,1],-.39,1.04,1.48],people:[[2,3],.32,1.01,1.47],
+  assist:[[8,9],-.61,2.55,1.04,.32],turn:[[8,9],2.49,2.5,1.05,.68],
   close:[[0],.23,.51,1.585],profile:[[4],-1.3,.85,1.546],old:[[5,6],-.21,1.02,1.5]
 }
 const {page,browser}=await open(1280,'tests/cast-lab.html')

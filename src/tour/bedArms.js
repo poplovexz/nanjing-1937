@@ -2,6 +2,7 @@ import * as T from 'three'
 import {atelier,mesh} from '../film/needle.js'
 import {tau,ramp,mix} from '../film/score.js'
 import {fit} from './bedPose.js'
+import {sewSleeve,hemStitches} from './sleeve.js'
 
 // Longitudinal sections in hand space: length, offset toward thumb,
 // height above linen, half-width and half-depth. Negative lengths sit
@@ -120,24 +121,7 @@ function relaxedHand(k,pose,colour){
 // the centreline. The tapered cap starts inside the shoulder seam.
 function sleeve(k,pose,shirt,phase,bandaged){
   const {path}=pose
-  const steps=54,columns=24
-  const frames=path.computeFrenetFrames(steps,false)
-  const centers=Array.from({length:steps+1},(_,i)=>path.getPointAt(i/steps))
-  const ring=(i,a,width,depth)=>centers[i].clone()
-    .addScaledVector(frames.normals[i],width*Math.cos(a))
-    .addScaledVector(frames.binormals[i],depth*Math.sin(a))
-  const length=path.getLength()
-  const cuff=.052,edge=length-cuff
-  loft(k,steps+1,columns,(i,a)=>{
-    const t=i/steps,s=t*length
-    const cap=Math.sqrt(1-(1-Math.min(1,s/.051))**2)
-    const bend=Math.exp(-(((t-.5)/.16)**2))
-    const base=mix(.074,.044,t)-.008*bend
-    const roll=.0022*Math.sin(t*52+phase+2*Math.sin(2*a))+.0015*Math.cos(t*78+3*a)
-    const fold=roll*(.6+bend)+.0019*Math.sin(a*6+6*t)
-    const r=mix(cap*(base+fold),.039,ramp(edge-.019,edge,s))
-    return ring(i,a,r,r*.97)
-  },(i,a)=>dye(shirt,.96+.04*Math.cos(6*a+6*i/steps)))
+  const {frames,steps,length,columns}=sewSleeve(k,pose,shirt,phase,loft)
   const band=[
     [-.061,.044],[-.058,.048],[-.055,.049],[-.051,.048],
     [-.048,.047],[-.012,.044],[-.007,.044],[-.004,.044],[-.002,.042],
@@ -155,6 +139,7 @@ function sleeve(k,pose,shirt,phase,bandaged){
     return centre.clone()
       .addScaledVector(normal,r*Math.cos(a)).addScaledVector(binormal,.93*r*Math.sin(a))
   },i=>dye(i===2||i===6?cloth.hem:bandaged?cloth.edge:cloth.facing,i>8?.71:1))
+  hemStitches(k,cuffFrames,band)
   if(bandaged){
     const wraps=[[-.012,.032],[.002,.034],[.012,.034],[.022,.036],[.029,.036],[.03,.026]]
     loft(k,wraps.length,columns,(i,a)=>{

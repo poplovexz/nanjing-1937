@@ -136,7 +136,7 @@ function closeup(view){
   viewIndex=viewpoints.indexOf(view)
   placeEye(town,view)
   town.draw(t,at,true)
-  notify(view.orbit?'拖动环看面部 · 滚轮缩放 · 行走返回床边':view.title+' · 已暂停，按空格或点播放继续')
+  notify(view.orbit?view.title+' · 拖动环看 · 滚轮缩放 · 行走返回床边':view.title+' · 已暂停，按空格或点播放继续')
   update()
 }
 function free(){

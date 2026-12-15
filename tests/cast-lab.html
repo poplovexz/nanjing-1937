@@ -26,13 +26,20 @@ scene.add(sun,rim,plane,new T.HemisphereLight(0xeaf0fe,0xb39b85,1.67))
 const pose=cast(scene,16,12,true)
 const lineup=[
   {id:4,military:true},{id:5,military:true},{id:8,winter:true},{id:17,female:true,winter:true},
-  {id:1,military:true},{id:13,winter:true},{id:32,female:true,elder:true},{id:2,military:true}
+  {id:1,military:true},{id:13,winter:true},{id:32,female:true,elder:true},{id:2,military:true},
+  {id:3,medic:true,tend:1,bend:.39},{id:5,medic:true,female:true,walk:1}
 ]
 window.showCast=(ids,angle,distance,height,time=1)=>{
  const list=ids.map((i,j)=>({...lineup[i],x:(j-(ids.length-1)/2)*Math.min(.72,distance*.5),z:0,yaw:angle}))
  camera.position.set(0,height,distance)
  camera.lookAt(0,height,0)
  pose(list,time,camera)
+ const medics=list.filter(s=>s.medic)
+ if(medics.length){
+   const parts=['smock','sleeves','shoe'].map(name=>scene.getObjectByName(name).count)
+   const expected=[medics.length,list.length*2,list.filter(s=>!s.military).length*2]
+   if(parts.some((n,i)=>n!==expected[i]))throw Error('Incomplete or duplicated clothing')
+ }
  engine.render(scene,camera)
  return engine.info.render.triangles
 }

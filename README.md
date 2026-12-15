@@ -6,7 +6,11 @@
 
 ![南京 · 1937 第一人称交互网页的城南街市开场](study/preview.jpg)
 
-[打开六组同机位对照图](study/compare.jpg)　·　[患者面部四个角度](study/ward-angles.jpg)　·　[4K 面部近景](study/ward-face.jpg)　·　[下载 2.2 版离线交互网页](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2.2/nanjing-1937-walk.html)
+[打开六组同机位对照图](study/compare.jpg)　·　[患者面部四个角度](study/ward-angles.jpg)　·　[4K 面部近景](study/ward-face.jpg)　·　[下载 2.3 版离线交互网页](https://github.com/poplovexz/nanjing-1937/releases/download/city-walk-v2.3/nanjing-1937-walk.html)
+
+2.3 版交互网页更新了病号服、医护长衣和街上人物的冬装。打开步行地图，选择“病衣与袖口近看”，拖动可绕着胸前的衣片观察，滚轮缩放，按 WASD 回到床边。服装剪裁和颜色为美术推演。近景袖子随关节角度弯曲，衣摆随步幅和俯身程度变化，未做逐根纱线的物理仿真。
+
+[三组同机位服装对照，左侧为旧版](study/garments.jpg)　·　[4K 病衣近景](study/ward-gown.jpg)　·　[下载六处场景离线版](https://github.com/poplovexz/nanjing-1937/releases/download/city-walk-v2.3/nanjing-1937-explore.html)
 
 ## 纪实导览视频《南京大屠杀 · 城内与江岸》
 
@@ -55,11 +59,13 @@ npm run dev
 
 ## 在街上近看人物
 
-打开步行地图，选择“人物与场景近看”，也可以按 C 依次切换十个位置。画面会暂停，拖动环顾、滚轮改变视野，按空格继续播放。点击“回到路线”恢复跟随。链接可使用 `?view=guard`、`?view=crowd`、`?view=onlookers`、`?view=cloth`、`?view=truck`、`?view=avenue`、`?view=ward`、`?view=face`、`?view=transfer`、`?view=quay`。每个入口使用同一座城、同一组人物和同一条时间轴。
+打开步行地图，选择“人物与场景近看”，也可以按 C 依次切换十一个位置。画面会暂停，拖动环顾、滚轮改变视野，按空格继续播放。点击“回到路线”恢复跟随。链接可使用 `?view=guard`、`?view=crowd`、`?view=onlookers`、`?view=cloth`、`?view=truck`、`?view=avenue`、`?view=ward`、`?view=face`、`?view=gown`、`?view=transfer`、`?view=quay`。每个入口使用同一座城、同一组人物和同一条时间轴。
 
 服装轮廓参照[南京大学档案馆图 4 所示的 1937 年 12 月 17 日日军入城式](https://historymuseum.nju.edu.cn/info/1201/70961.htm)。立领、领章与竖式肩章的时代区分参考[军服考辨文章](https://www.thepaper.cn/newsDetail_forward_3225226)，帽盔上的星形标记参考[南京考古报道](https://www.zgjssw.gov.cn/shixianchuanzhen/nanjing/202504/t20250403_8473003.shtml)。入城式照片只用于比较服装外形，不证明街口事件的经过。模型的具体衣色、磨损、个人装束、表情、动作均为美术推演，不据以识别军衔、部队或个人。
 
 病房和送医门板分别设置卧姿人物、病衣、枕头和被褥。观察床边可见随呼吸变化的被面和病人的手。床位数量、伤员相貌、医护动作、车身造型与树种均属美术推演。开场街口的两次枪声用于说明综合情境，不能当作某一案件的原始记录。中山码头一段依据[纪念馆刊载的刘永兴证言](https://www.19371213.com.cn/sylm/xwzx/202601/t20260114_5766258.html)表现集体屠杀，具体动作、时间间隔和烟尘由创作者编排。
+
+修改服装可从 [织物材质](src/film/weave.js)、[病号服裁片](src/tour/gown.js)、[医护长衣](src/film/smock.js)、[街头棉袄](src/film/jacket.js) 和 [动态衣袖](src/film/sleeves.js) 入手。执行 `node tests/garments.mjs` 检查网格、袖口和手腕的对齐。执行 `npm run walk` 后用 `WARD_VIEW=gown node tests/face.mjs` 检查离线网页的衣服近景操作。
 
 “患者面部近看”支持拖动环看、滚轮缩放，按 WASD 即可恢复床边行走。[患者面部制作说明](study/ward-textures.md)包含贴图、五官参数、光照和测试步骤。
 
@@ -73,7 +79,7 @@ python3 scripts/film/heads.py .cache/heads --female
 node scripts/film/atlas.mjs /path/to/unpacked/assets
 ```
 
-执行 `npm run test:models` 可检查床位网格、树木和声画时点。单独运行 `node tests/ward.mjs` 可验证 12 张病床及门板上患者的颈部形状、腕部方向与呼吸起伏时的指腹间距。保持开发服务器运行，执行 `node tests/characters.mjs` 可检查头部、全身、服装、近景链接和交互。用 `node tests/portraits.mjs guard crowd onlookers cloth truck avenue ward face transfer quay` 从网页导出十张带有复原标注的 4K 图。镜头拉近后会按画面中心的距离调整景深，俯瞰与低负载模式会简化实时光影。4K 指导出的像素尺寸。
+执行 `npm run test:models` 可检查床位网格、树木和声画时点。单独运行 `node tests/ward.mjs` 可验证 12 张病床及门板上患者的颈部形状、腕部方向与呼吸起伏时的指腹间距。保持开发服务器运行，执行 `node tests/characters.mjs` 可检查头部、全身、服装、近景链接和交互。用 `node tests/portraits.mjs guard crowd onlookers cloth truck avenue ward face gown transfer quay` 从网页导出十一张带有复原标注的 4K 图。镜头拉近后会按画面中心的距离调整景深，俯瞰与低负载模式会简化实时光影。4K 指导出的像素尺寸。
 
 ## 构建与协作
 
