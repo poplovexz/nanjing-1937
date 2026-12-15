@@ -1,3 +1,10 @@
+Voice tracks
+
+The walking tour, six individual scenes and documentary use AI-generated
+Mandarin voices made with MiniMax Code (mcode). The dialogue is a fictional
+reconstruction. No survivor recordings or cloned voices are used.
+See scripts/dubbing for voice presets and mixing details.
+
 Character data
 
 The facial meshes in src/film/heads.json and women.json are derived from

@@ -6,7 +6,13 @@
 
 ![南京 · 1937 第一人称交互网页的城南街市开场](study/preview.jpg)
 
-[打开六组同机位对照图](study/compare.jpg)　·　[患者面部四个角度](study/ward-angles.jpg)　·　[4K 面部近景](study/ward-face.jpg)　·　[下载 2.4 版离线交互网页](https://github.com/poplovexz/nanjing-1937/releases/download/city-walk-v2.4/nanjing-1937-walk.html)
+[打开六组同机位对照图](study/compare.jpg)　·　[患者面部四个角度](study/ward-angles.jpg)　·　[4K 面部近景](study/ward-face.jpg)　·　[下载 2.5 版离线交互网页](https://github.com/poplovexz/nanjing-1937/releases/download/city-walk-v2.5/nanjing-1937-walk.html)
+
+## 2.5 版 · 中文配音
+
+[试听城南与鼓楼医院，26 秒](https://raw.githubusercontent.com/poplovexz/nanjing-1937/main/study/voice-preview.mp3)　·　[音色、台词和混音说明](scripts/dubbing/README.md)
+
+步行主线、支巷和六处独立场景共 100 处发声，使用 mcode 的语音工具生成 69 条独立录音。旁白由同一男声讲述，另外 13 个角色分别配音。网页字幕根据实际录音长度显示。人物对白为情境创作。视频沿用 2.2 版的画面，重新合成了 16 个镜头的旁白，更新了画内字幕和独立字幕时间。
 
 ## 2.4 版 · 夫子庙和随园
 
@@ -28,11 +34,11 @@
 
 2.3 版交互网页更新了病号服、医护长衣和街上人物的冬装。打开步行地图，选择“病衣与袖口近看”，拖动可绕着胸前的衣片观察，滚轮缩放，按 WASD 回到床边。服装剪裁和颜色为美术推演。近景袖子随关节角度弯曲，衣摆随步幅和俯身程度变化，未做逐根纱线的物理仿真。
 
-[三组同机位服装对照，左侧为旧版](study/garments.jpg)　·　[4K 病衣近景](study/ward-gown.jpg)　·　[下载六处场景离线版](https://github.com/poplovexz/nanjing-1937/releases/download/city-walk-v2.4/nanjing-1937-explore.html)
+[三组同机位服装对照，左侧为旧版](study/garments.jpg)　·　[4K 病衣近景](study/ward-gown.jpg)　·　[下载六处场景离线版](https://github.com/poplovexz/nanjing-1937/releases/download/city-walk-v2.5/nanjing-1937-explore.html)
 
 ## 纪实导览视频《南京大屠杀 · 城内与江岸》
 
-[下载 1080p MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2.2/nanjing-1937-1080p.mp4)　·　[下载 4K MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2.2/nanjing-1937-4k.mp4)　·　[独立中文字幕](study/nanjing-1937-zh.srt)　·　[逐镜史料与剪辑说明](study/城内与江岸.md)
+[下载 1080p MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-walk-v2.5/nanjing-1937-1080p.mp4)　·　[下载 4K MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-walk-v2.5/nanjing-1937-4k.mp4)　·　[独立中文字幕](study/nanjing-1937-zh.srt)　·　[逐镜史料与剪辑说明](study/城内与江岸.md)
 
 2.2 版更新了鼓楼医院五名虚构成年患者的面部模型和皮肤纹理，重拍了视频 01:02 开始的医院镜头。交互网页打开 `?view=face` 可在 03:07 环看患者面部，`?view=ward` 可查看床边全景。[上版手部与颈部对照](study/ward-comparison.jpg)　·　[往期版本](https://github.com/poplovexz/nanjing-1937/releases)
 
@@ -69,7 +75,7 @@ npm run dev
 | 军服和帽徽、日常衣物、手与鞋 | [uniform.js](src/film/uniform.js)、[costume.js](src/film/costume.js)、[accessories.js](src/film/accessories.js) |
 | 人物近景、镜头与光影 | [viewpoints.js](src/walk/viewpoints.js)、[optics.js](src/walk/optics.js)、[world.js](src/walk/world.js) |
 | 房屋、江水、火势 | [blocks.js](src/walk/blocks.js)、[river.js](src/walk/river.js)、[smoke.js](src/walk/smoke.js) |
-| 支巷配音文本、配音生成 | [side.json](src/walk/side.json)、[dub.py](scripts/tour/dub.py) |
+| 支巷配音文本、配音生成 | [side.json](src/walk/side.json)、[配音工具](scripts/dubbing/README.md) |
 | 六处独立场景 | [src/tour](src/tour)、[src/explore](src/explore) |
 | 中方史料索引与场景说明 | [sources.js](src/sources.js)、[chapters.js](src/chapters.js)、[reader.js](src/walk/reader.js) |
 
@@ -138,7 +144,7 @@ node scripts/film/atlas.mjs /path/to/unpacked/assets
 
 **制作与验证**　首页入口为 index.html。src/walk/story.json 管理顺序、时间、配音及路线关键点。src/walk/terrain.js 配置街区尺度和纹理，src/walk/incidents.js 配置位置与事件，actions.js 和 sidestreets.js 编排人物，loot.js 管理店铺和货物。node tests/streets.mjs 检查支巷落点、同时播放与八类情境的取景。npm run build 构建部署目录，npm run walk 生成单文件离线版，npm run test:walk 检查离线网页。node tests/walk.mjs --branch 额外测试支巷，--live 改用本地开发服务器。开发服务器运行时，node tests/frames.mjs 0 48 140 247 291 可在 output/qa/walk 下检查指定时刻的模型和路径碰撞。
 
-**素材与可选重建**　网页运行所需的资源均在项目内。表面使用 [Poly Haven 的 CC0 素材](https://polyhaven.com/license)，原始资产名见 src/walk/terrain.js。下载对应 1K 漫反射与 OpenGL 法线 JPEG 后，运行 node scripts/walk/materials.mjs 素材目录。基于 MakeHuman HM08 的成年头部几何由 scripts/film/heads.py 处理，选项 --female 可生成成年女性两种年龄的网格。配音模型同下。运行 python3 scripts/tour/dub.py --walk 模型目录 缓存目录 生成主线配音，--branches 生成独立支巷配音。node scripts/walk/score.mjs 从六处独立场景音轨生成环境和脚步声。
+**素材与可选重建**　网页运行所需的资源均在项目内。表面使用 [Poly Haven 的 CC0 素材](https://polyhaven.com/license)，原始资产名见 src/walk/terrain.js。下载对应 1K 漫反射与 OpenGL 法线 JPEG 后，运行 node scripts/walk/materials.mjs 素材目录。基于 MakeHuman HM08 的成年头部几何由 scripts/film/heads.py 处理，选项 --female 可生成成年女性两种年龄的网格。配音重建见[制作说明](scripts/dubbing/README.md)。node scripts/walk/score.mjs 从六处独立场景音轨生成环境和脚步声。
 
 ## 六处三维交互场景
 
@@ -160,8 +166,9 @@ node scripts/film/atlas.mjs /path/to/unpacked/assets
 - 19 段旁白依据中方公开档案和证言整理。16 段情境对白为创作，新路口五号的街坊和邻居为画外音。请勿将对话、动作或配音当成当事人的原话、肖像或录音。幸存者及亲属的姓名仅在史实讲述中出现。史料与说明随当前地点切换。
 - 相机按钮保存 3840 × 2160 PNG。网页实时分辨率随设备调整。原有六处档案展览在 archive.html。离线查看原展览时，请把 output/Nanjing-1937.html 保留在新网页旁边。外部史料原页需要联网。
 - npm run explore 生成含 18 条独立音轨的单文件网页。npm run test:explore 使用本机 Chromium 或 Chrome 测试六处场景、切换、配音、音量和 4K 截图。npm run build 生成可部署的 dist 目录，含交互首页、tour.html、archive.html 和 film.html。
-- 角色动作与场景配置在 src/tour，网页控制在 src/explore。src/tour/voicebook.json 为对白表。配音采用 [Sherpa-ONNX 的 Kokoro 中英文多音色模型](https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_1.html) 离线合成。授权见模型包 LICENSE。已附 MP3，无需安装语音模型即可使用网页。
-- 可选重建配音时，运行 python3 scripts/tour/dub.py 模型目录 缓存目录。依赖 sherpa-onnx、NumPy、SoundFile、FFmpeg 和 [Kokoro INT8 模型包](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_1.tar.bz2)。通过 node scripts/tour/ambience.mjs 重建脚步和环境声。修改后重新打包。
+- 角色动作与场景配置在 src/tour，网页控制在 src/explore。src/tour/voicebook.json 为对白表。发布版使用 mcode 预设音色。[配音工具](scripts/dubbing/README.md) 说明了如何更换音色、重录并重新混音。
+- 旧版语音可用 [Sherpa-ONNX 的 Kokoro 中英文多音色模型](https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_1.html) 离线合成。授权见模型包 LICENSE。已附 MP3，无需安装语音模型即可使用网页。
+- 若希望改用旧版离线音色，运行 python3 scripts/tour/dub.py 模型目录 缓存目录。依赖 sherpa-onnx、NumPy、SoundFile、FFmpeg 和 [Kokoro INT8 模型包](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_1.tar.bz2)。通过 node scripts/tour/ambience.mjs 重建脚步和环境声。修改后重新打包。
 
 ## 相关资料
 

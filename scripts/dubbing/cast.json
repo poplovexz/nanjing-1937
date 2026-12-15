@@ -1,0 +1,16 @@
+{
+  "旁白":     {"voice_id":"Chinese (Mandarin)_Reliable_Executive","speed":1,"emotion":"neutral","level":-18},
+  "女市民":   {"voice_id":"female-chengshu-jingpin","speed":1.06,"emotion":"fearful","level":-19},
+  "男市民":   {"voice_id":"Chinese (Mandarin)_Southern_Young_Man","speed":1.01,"emotion":"sad","level":-19.5},
+  "街坊":     {"voice_id":"Chinese (Mandarin)_Kind-hearted_Antie","speed":0.96,"emotion":"fearful","level":-21},
+  "邻居":     {"voice_id":"Chinese (Mandarin)_Gentleman","speed":0.95,"emotion":"fearful","level":-21},
+  "被押市民": {"voice_id":"Chinese (Mandarin)_Sincere_Adult","speed":0.97,"emotion":"fearful","level":-20},
+  "同行市民": {"voice_id":"Chinese (Mandarin)_Gentle_Youth","speed":0.98,"emotion":"sad","level":-20},
+  "引导员":   {"voice_id":"Chinese (Mandarin)_Gentle_Senior","speed":1,"emotion":"neutral","level":-19.5},
+  "避难者":   {"voice_id":"Chinese (Mandarin)_Warm_Bestie","speed":0.96,"emotion":"neutral","level":-20.5},
+  "施粥员":   {"voice_id":"Chinese (Mandarin)_Kind-hearted_Elder","speed":1,"emotion":"neutral","level":-20},
+  "护士":     {"voice_id":"Chinese (Mandarin)_Wise_Women","speed":1.02,"emotion":"neutral","level":-19.5},
+  "医护人员": {"voice_id":"male-qn-jingying-jingpin","speed":0.98,"emotion":"neutral","level":-19.5},
+  "收殓队员": {"voice_id":"Chinese (Mandarin)_Radio_Host","speed":0.95,"emotion":"sad","level":-20.5},
+  "登记员":   {"voice_id":"male-qn-qingse-jingpin","speed":0.96,"emotion":"neutral","level":-20}
+}
