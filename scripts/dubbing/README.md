@@ -35,3 +35,20 @@ npm run explore
 ```
 
 如果还录了视频旁白，运行 `python3 scripts/dubbing/documentary.py "$CACHE_PATH"` 替换旁白母带和字幕时间。字幕分行会在预计位置附近寻找语音停顿。编码前请复查各段落，完整视频流程见[剪辑说明](../../study/城内与江岸.md)。
+
+## 女性的证言
+
+[专题的五节旁白](../../src/witness/chapters.json)单独录制，使用同一旁白音色。为这 25 句单设缓存目录，避免覆盖主线清单。
+
+```bash
+python3 scripts/dubbing/witness.py "$CACHE_PATH/witness" --prepare
+cp scripts/dubbing/record.py "$CACHE_PATH/witness/"
+```
+
+在已登录的 mcode 会话中进入这个子目录，运行上文的 `python3 record.py lines.json`，会使用语音服务额度。录音齐全后回到仓库根目录执行下列命令，重新生成专题 MP3、章节时间与逐句字幕时点。浏览器测试需要安装 Chromium。
+
+```bash
+python3 scripts/dubbing/witness.py "$CACHE_PATH/witness"
+npm run walk
+npm run test:witness
+```

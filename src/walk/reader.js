@@ -83,10 +83,11 @@ const guide=`<h3>做一名见证者</h3>
 <p>全程以第一人称沿街步行。时间轴把多处事件串成一段行程，右上角的步行地图可以定位和回看。现场含模拟枪声和集体杀害，可暂停、静音或跳到下一段。</p>
 <p>按 W A S D 或拖动屏幕摇杆可自行行走，按住 Shift 加快。拖动画面环顾，方向键也可转头，滚轮改变视野。自由步行时，走近下一处会开始讲述。走近街角时，周围的情境会同时展开。走进支巷，配音转为当地的讲述。离开后继续主线。按 R 在原地回看周围的事件。点击底部“回到路线”恢复跟随。</p>
 <p>从步行地图上方可以直达夫子庙、文德桥和金陵女子文理学院。选择“人物与场景近看”，或按 C 切换近景。进入时画面暂停，可拖动观察或用滚轮调整视野。空格暂停或继续，V 俯瞰，H 隐藏界面，M 静音。双击画面也能恢复界面。相机按钮可导出 3840 × 2160 图片。</p>
+<h3>女性证言</h3><p>从顶部笔记本图标进入五节专题，含战时性暴力的文字和讲述。可切换章节，拖动环顾，按 WASD 移动。按 Esc 返回街区。</p>
 <h3>阅读这座城</h3>
 <p>三维街区压缩了南京城的距离。由档案、日记和幸存者口述支持的事件与为连贯叙事补足的空间分别说明。声音为合成配音，情境对白为创作。</p>
 <p>材质取自 <a href="https://polyhaven.com/license" target="_blank" rel="noopener">Poly Haven</a>，成年面部基于 MakeHuman，均为 CC0 资产。</p>`
-export function showPanel(kind,stop,pos,jump,visit,closeup){
+export function showPanel(kind,stop,pos,jump,visit,closeup,witness){
   const layer=$('#panel')
   const content=$('#details')
   $('#panel h2').textContent=kind==='map'?'步行地图':kind==='help'?'操作与复原说明':stop.title+' · 史料'
@@ -95,6 +96,11 @@ export function showPanel(kind,stop,pos,jump,visit,closeup){
     const shortcuts=document.createElement('div')
     shortcuts.className='landmarkViews'
     content.querySelector('.grid').before(shortcuts)
+    const testimony=document.createElement('button')
+    testimony.className='w-map'
+    testimony.textContent='女性证言　·　利济巷与日军“慰安妇”制度　↗'
+    testimony.onclick=()=>{layer.close();witness('lijixiang')}
+    shortcuts.before(testimony)
     chart(pos,stop)
     const map=$('#chart')
     const [west,east,north]=city.walls

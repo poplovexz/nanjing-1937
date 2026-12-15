@@ -154,6 +154,7 @@ export async function createCity(canvas){
     if(renderer.getContext().isContextLost())throw Error('WebGL context lost')
   }
   return {elapsed,pos,move,draw,frame,resize,capture,bounds,blocked,
+    studio:{renderer,library,finish},
     reduce:()=>{if(!low){low=true;resize()}},
     guided(t){pos.orbit=undefined;syncGuided(elapsed,t);Object.assign(pos,path(t))},
     follow(t,dt){pos.orbit=undefined;advanceStreets(elapsed,pos,dt,t);Object.assign(pos,path(t))},

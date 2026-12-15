@@ -2,11 +2,27 @@
 
 基于 Three.js 的互动历史情境推演。你可以沿街行走、观察人物活动，也可以查看史料出处、编辑路线和镜头，或加入新的三维场景。
 
-> 本项目含模拟枪声、杀害和逃难场景。画面、角色及声音为创作。历史资料和推演范围见[史料导读](study/史料导读.md)。
+> 本项目含模拟枪声、杀害和逃难场景。女性证言专题含战时性暴力的文字与讲述。画面及声音为创作。历史资料和推演范围见[史料导读](study/史料导读.md)和各节的“查阅史料”。
 
 ![南京 · 1937 第一人称交互网页的城南街市开场](study/preview.jpg)
 
-[打开六组同机位对照图](study/compare.jpg)　·　[患者面部四个角度](study/ward-angles.jpg)　·　[4K 面部近景](study/ward-face.jpg)　·　[下载 2.5 版离线交互网页](https://github.com/poplovexz/nanjing-1937/releases/download/city-walk-v2.5/nanjing-1937-walk.html)
+[打开六组同机位对照图](study/compare.jpg)　·　[患者面部四个角度](study/ward-angles.jpg)　·　[4K 面部近景](study/ward-face.jpg)　·　[下载 2.6 版离线交互网页](https://github.com/poplovexz/nanjing-1937/releases/download/city-walk-v2.6/nanjing-1937-walk.html)
+
+## 2.6 版 · 女性的证言
+
+点网页顶部的“女性证言”从第一节开始，或从“步行地图”直达利济巷。专题约 2 分 48 秒。可暂停、拖动环顾、滚轮缩放、用 WASD 走近物件，触屏可按住箭头前后移动。点“查阅史料”阅读出处、画面说明与旁白全文。按 Esc 关闭史料，再按一次返回街区。
+
+[查看实机画面](study/witness.jpg)　·　[试听专题旁白](https://github.com/poplovexz/nanjing-1937/releases/download/city-walk-v2.6/witness-voice.mp3)
+
+| 章节 | 内容与资料 | 在本地网址末尾添加 |
+| --- | --- | --- |
+| 金女大 | [魏特琳的日记](https://www.19371213.com.cn/information/news/202205/t20220519_3422157.html)记录 1937 年 12 月 15 至 18 日校门内外的避难者 | `?witness=diary` |
+| 利济巷 | [普庆新村](https://www.19371213.com.cn/lijixiang/introduction/)如何被日军改作慰安所 | `?witness=lijixiang` |
+| 十九号房 | [朴永心的记忆与 2003 年的指认](https://www.19371213.com.cn/information/news/201811/t20181122_2232756.html)，从二楼走廊到朝北的窗户 | `?witness=room19` |
+| 汤山 | [雷桂英保存的药瓶](https://www.19371213.com.cn/information/news/202109/t20210922_3138436.html)如何成为物证 | `?witness=tangshan` |
+| 口述史 | [张双兵走访侯冬娥等受害者](https://www.19371213.com.cn/information/news/201906/t20190621_2232845.html)，从山西的申诉到南京的口述史采集 | `?witness=recording` |
+
+各节有独立的地点与年代。金女大避难者和两位幸存者各有其经历。专题用空景和物件讲述日军性奴役制度，未演绎性暴力。窗外操场和水塘的相对方位、房间尺寸、药瓶外观及录音室布置为示意。旁白为 mcode 合成，未使用当事人原声。八段主线与视频保持原有时长。
 
 ## 2.5 版 · 中文配音
 
@@ -65,6 +81,7 @@ npm run dev
 | 想改什么 | 编辑入口 |
 | --- | --- |
 | 步行主线、人物台词、镜头 | [story.json](src/walk/story.json)、[route.js](src/walk/route.js) |
+| 女性证言专题 | [章节和旁白](src/witness/chapters.json)、[史料](src/witness/archive.js)、[建筑](src/witness/places.js)、[展品](src/witness/objects.js)、[镜头](src/witness/view.js) |
 | 街口与支巷的事件分布、触发范围 | [incidents.js](src/walk/incidents.js) |
 | 人物动作、走位、街上人群 | [people.js](src/walk/people.js)、[actions.js](src/walk/actions.js)、[passing.js](src/walk/passing.js) |
 | 面部纹理定位与眼神 | [likeness.js](src/film/likeness.js)、[skin.js](src/film/skin.js)、[八张虚构成年面孔的图集](src/film/identities.webp) |

@@ -1,6 +1,7 @@
 import './style.css'
+import {gallery} from '../witness/gallery.js'
 import {createElement,Map,BookOpen,Camera,Maximize,CircleHelp,EyeOff,Footprints,Navigation2,Mouse,Volume2,VolumeX,
-  SlidersHorizontal,Play,Pause,SkipBack,SkipForward,Route,X,Layers3,PersonStanding,RotateCcw} from 'lucide'
+  SlidersHorizontal,Play,Pause,SkipBack,SkipForward,Route,X,Layers3,NotebookText,PersonStanding,RotateCcw} from 'lucide'
 import {inTemple,onCampus} from './districts.js'
 import {viewpoints,placeEye} from './viewpoints.js'
 import {createCity} from './world.js'
@@ -12,7 +13,7 @@ import {pocketMix} from './pocketMix.js'
 import {incidentConfig,sideStreet,vantage,scenes,visibleFrom} from './incidents.js'
 import {showPanel} from './reader.js'
 
-const icons={map:Map,book:BookOpen,camera:Camera,full:Maximize,help:CircleHelp,hide:EyeOff,feet:Footprints,direction:Navigation2,
+const icons={testimony:NotebookText,map:Map,book:BookOpen,camera:Camera,full:Maximize,help:CircleHelp,hide:EyeOff,feet:Footprints,direction:Navigation2,
   drag:Mouse,sound:Volume2,mute:VolumeX,mix:SlidersHorizontal,play:Play,pause:Pause,prev:SkipBack,next:SkipForward,
   route:Route,close:X,sky:Layers3,walk:PersonStanding,restart:RotateCcw}
 const $=s=>document.querySelector(s)
@@ -23,7 +24,7 @@ const startT=stops.find(s=>s.id===location.hash.slice(1))?.start??0
 const bus=mixer(notify)
 const branches=pocketMix(bus,notify)
 let t=startT,at=0,running=false,manual=false,started=false,muted=false,waiting=false
-let town,lastTick=0,toastTimer,needs=true,grab=false,dragging=false,resume=false,previous='',lastUI='',priorLine
+let witness,town,lastTick=0,toastTimer,needs=true,grab=false,dragging=false,resume=false,previous='',lastUI='',priorLine
 const pressed=new Set()
 let viewIndex=-1
 let nearby,branchRunning=false,returnRunning=false,branchTime=0,idle=false
@@ -273,7 +274,7 @@ function input(){
     pressed.clear()
     let selected=false
     showPanel(item,item==='map'?storyAt(t):nearby??storyAt(t),town.pos,time=>{selected=true;jump(time)},
-      s=>{selected=true;visit(s)},view=>{selected=true;closeup(view)})
+      s=>{selected=true;visit(s)},view=>{selected=true;closeup(view)},id=>{selected=true;witness.show(id,was)})
     panel.onclose=()=>{if(was&&!selected)play()}
   }
   bar.onpointerdown=()=>{resume=running;grab=true;pause()}
@@ -284,7 +285,7 @@ function input(){
   window.addEventListener('pointercancel',settle)
   const keys={Space:'play',KeyV:'above',KeyH:'quiet',KeyM:'sound',KeyG:'map'}
   window.addEventListener('keydown',e=>{
-    if(panel.open||e.altKey||e.ctrlKey||e.metaKey)return
+    if(witness.open||panel.open||e.altKey||e.ctrlKey||e.metaKey)return
     if(e.code.startsWith('Arrow')&&e.target.type==='range')return
     if(e.code==='Escape'){stage.classList.remove('hide');return}
     if(e.code==='KeyC'){
@@ -338,6 +339,7 @@ function input(){
 }
 let slow=0,lastPaint=-Infinity
 function frame(now){
+  if(witness.open){requestAnimationFrame(frame);return}
   const dt=Math.max(0,Math.min(.16,(now-lastTick)/1000))
   lastTick=now
   if(!panel.open)onMove(dt)
@@ -386,6 +388,17 @@ async function boot(){
   bus.load('walk','walk/')
   town=await createCity(screen)
   town.guided(t)
+  witness=gallery({town,screen,stage,bus,svg,enter(){
+    const was=active()
+    pause();pressed.clear();stickX=stickY=dx=dy=0
+    return was
+  },leave(was){
+    town.resize()
+    town.draw(t,at,true)
+    needs=true
+    if(was&&!document.hidden)play()
+  }})
+  $('#witness-open').onclick=()=>witness.show()
   input()
   const id=new URLSearchParams(location.search).get('view')
   const view=viewpoints.find(v=>v.id===id)
@@ -393,6 +406,8 @@ async function boot(){
   else town.draw(t,0,true)
   update()
   $('#loader').hidden=true
+  const topic=new URLSearchParams(location.search).get('witness')
+  if(topic!==null)witness.show(topic)
   requestAnimationFrame(frame)
 }
 boot().catch(err=>{
