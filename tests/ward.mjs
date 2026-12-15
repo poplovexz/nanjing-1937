@@ -44,14 +44,15 @@ function heights(surface,breath){
   }
 }
 
-const limits={upper:[.25,.34],forearm:[.22,.31],clearance:.003,penetration:.0001}
-let largestGap=0
+const limits={upper:[.25,.34],forearm:[.22,.31],clearance:.002,penetration:.0001,
+  turn:Math.PI/10,fabricCompression:.007}
+let largestGap=0,largestTurn=0
 for(let id=0;id<=beds.length;id++){
   const spec=id===beds.length?linen.board:linen.bed
   const phase=patientPhase(id)
   const poses=restingArms(spec,id,phase),cover=quilt(spec,phase)
   settleQuilt(cover,poses)
-  const {hands,sleeves}=bedArms(poses,0xffffff,phase,id)
+  const {hands,sleeves,contacts}=bedArms(poses,0xffffff,phase,id)
   for(const g of [hands,sleeves,cover]){
     for(const attr of Object.values(g.attributes))assert(attr.array.every(Number.isFinite))
     assert(g.index.array.every(i=>i<g.attributes.position.count))
@@ -60,25 +61,42 @@ for(let id=0;id<=beds.length;id++){
     const upper=shoulder.distanceTo(elbow),forearm=elbow.distanceTo(wrist)
     assert(upper>=limits.upper[0]&&upper<=limits.upper[1])
     assert(forearm>=limits.forearm[0]&&forearm<=limits.forearm[1])
+    const turn=forward.angleTo(wrist.clone().sub(elbow))
+    largestTurn=Math.max(largestTurn,turn)
+    assert(turn<limits.turn,'Abrupt wrist angle on patient '+id)
     assert(path.getPointAt(1).distanceTo(wrist)<1e-6)
     assert(path.getTangentAt(1).dot(forward)>.999)
   }
   const p=hands.attributes.position
+  assert.equal(contacts.at(-1).end,p.count)
+  const bounds=contacts.map(({start,end,pads},i)=>{
+    assert.equal(pads.length,5)
+    assert(pads.every(([a,b])=>a>=start&&a<b&&b<=end))
+    const {wrist,plane,across,side,at}=poses[i]
+    assert(plane.z<0&&plane.x*side<0,'Hand points away from the body')
+    assert(across.z>0,'Thumb faces the feet')
+    assert(at(0,0,fit.wristHeight).distanceTo(wrist)<1e-6)
+    const box=new Box3()
+    for(let j=start;j<end;j++)box.expandByPoint(new Vector3().fromBufferAttribute(p,j))
+    return box
+  })
+  assert(!bounds[0].intersectsBox(bounds[1]),'Overlapping hands on patient '+id)
   for(const breath of [0,1]){
     const height=heights(cover,breath)
-    for(const [index,pose] of poses.entries()){
-      const v=new Vector3(),pads=Array(5).fill(Infinity)
-      for(let i=index*p.count/poses.length;i<(index+1)*p.count/poses.length;i++){
+    const sleeve=sleeves.attributes.position,point=new Vector3()
+    for(let i=0;i<sleeve.count;i++){
+      point.fromBufferAttribute(sleeve,i)
+      const gap=point.y+fit.breath*breath-height(point)
+      assert(gap>=-limits.fabricCompression,'Quilt cuts through sleeve on patient '+id)
+    }
+    for(const {start,end,pads:regions} of contacts){
+      const v=new Vector3(),pads=regions.map(()=>Infinity)
+      for(let i=start;i<end;i++){
         v.fromBufferAttribute(p,i)
         const dist=v.y+fit.breath*breath-height(v)
         assert(dist>=-limits.penetration,'Hand intersects quilt on patient '+id)
-        v.sub(pose.wrist)
-        const s=v.dot(pose.forward),w=v.dot(pose.across)
-        if(s>.095&&w>.047)pads[4]=Math.min(pads[4],dist)
-        if(s>.125){
-          const finger=Math.round(w/.024+1.5)
-          if(finger>=0&&finger<4)pads[finger]=Math.min(pads[finger],dist)
-        }
+        const digit=regions.findIndex(([a,b])=>i>=a&&i<b)
+        if(digit!==-1)pads[digit]=Math.min(pads[digit],dist)
       }
       largestGap=Math.max(largestGap,...pads)
       assert(largestGap<limits.clearance,'Floating fingertip on patient '+id)
@@ -135,4 +153,4 @@ for(const [name,style] of Object.entries(faces)){
   assert(width>.09&&width<.17,'Neck should reach the collar without pinching')
 }
 console.log('Ward:',(beds.length+1)*2,'hands, both breathing extremes. Max finger pad gap',
-  (largestGap*1000).toFixed(2),'mm. Neck and chin OK.')
+  (largestGap*1000).toFixed(2),'mm. Max wrist angle', (largestTurn*180/Math.PI).toFixed(1),'degrees. Neck and chin OK.')

@@ -11,6 +11,9 @@ const sleeve={
   thread:0xe2dccf,binding:0xbab3a3
 }
 const radius=pattern(sleeve.radius)
+export function sleeveRadius(t,length){
+  return mix(radius(t)[0],.044,ramp(length-sleeve.cuff-sleeve.transition,length-sleeve.cuff,t*length))
+}
 
 // Project dT/ds onto the transported ring. Positive strain is the shorter
 // path on the inside of a bend. Filter in arc length, not in polar angle.

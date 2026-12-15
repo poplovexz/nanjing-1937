@@ -4,6 +4,7 @@ const bedside={time:187.25,x:13.87,z:-13.64}
 const nearBed=3
 const portrait={subject:patientName(nearBed),distance:.593,verticalOffset:-.022,minimumZoom:.34,
   pitchMin:-1.54,pitchMax:-.41}
+const upperBody={...portrait,subject:gownName(nearBed)}
 export const viewpoints=[
   {id:'guard',title:'绸缎铺前的日军',time:3.2,x:-1.65,z:97.032,yaw:-.837,pitch:-.104,zoom:.618},
   {id:'crowd',title:'街口的拦截',time:.23,x:.074,z:99.159,yaw:.037,pitch:-.162,zoom:.687},
@@ -14,7 +15,9 @@ export const viewpoints=[
   {id:'ward',title:'鼓楼医院病床',...bedside,yaw:1.514,pitch:-.409,zoom:.896},
   {id:'face',title:'患者面部近看',...bedside,yaw:.62,pitch:-1.14,zoom:.581,orbit:portrait},
   {id:'gown',title:'病衣与袖口近看',...bedside,yaw:.37,pitch:-1.16,zoom:.821,
-    orbit:{...portrait,subject:gownName(nearBed),distance:1.059,verticalOffset:-.078}},
+    orbit:{...upperBody,distance:1.059,verticalOffset:-.078}},
+  {id:'hands',title:'患者双手近看',...bedside,yaw:.06,pitch:-1.34,zoom:.67,
+    orbit:{...upperBody,distance:.93,verticalOffset:-.284}},
   {id:'transfer',title:'送医与救治',time:184.6,x:17.77,z:-10.61,yaw:-1.992,pitch:-.417,zoom:.767},
   {id:'quay',title:'中山码头江岸',time:245.53,x:-2.84,z:-73.34,yaw:.94,pitch:-.142,zoom:.86}
 ]
