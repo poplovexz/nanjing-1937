@@ -12,6 +12,10 @@ The eight adult faces in src/film/identities.webp are original, AI-generated
 texture references for fictional characters. They are not historical photographs
 or portraits of specific victims, survivors or military personnel.
 
+The five adults in src/film/resting-faces.webp and resting-matron.webp
+are fictional, AI-generated face texture references. The hospital portraits
+are artistic reconstructions. See study/ward-textures.md for the prompts.
+
 Nanjing 1937 original source code
 The MIT License
 

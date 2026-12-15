@@ -1,5 +1,4 @@
 import * as T from 'three'
-import {lid} from './rest.js'
 import {textile} from './surface.js'
 import base from './portraits.webp?inline'
 import faces from './identities.webp?inline'
@@ -57,53 +56,27 @@ const pigment=`
     diffuseColor.rgb+=vec3(.021,.023,.027)*rim*smoothstep(-1.,.9,p.y);
     diffuseColor.rgb+=vec3(.42,.4,.37)*(1.-smoothstep(.15,.66,length(relative-vec2(-1.68,1.26))));
   }else if(tile.z>.02){
-    vec2 baseUV=tile.xy;
-    #ifdef RECLINING
-      // Unmapped neck vertices have zero UV weight. Renormalise across the
-      // atlas boundary so no triangle samples the other portraits.
-      baseUV/=tile.z;
-    #endif
-    vec3 wrap=texture2D(scalp,baseUV).rgb/vec3(.65,.414,.29);
-    #ifdef RECLINING
-      float cheek=smoothstep(-.109,-.067,facePos.y)+smoothstep(.028,.085,facePos.z);
-      wrap=mix(vec3(1.),wrap,smoothstep(.55,1.,tile.z)*clamp(cheek,0.,1.));
-    #endif
+    vec3 wrap=texture2D(scalp,tile.xy).rgb/vec3(.65,.414,.29);
     vec3 photo=texture2D(identities,identityUV.xy).rgb;
     vec3 edge=diffuseColor.rgb*clamp(wrap,.19,1.42);
     vec3 relief=pow(max(photo,vec3(.001)),vec3(.91))*vec3(1.02,1.,.99);
     float shade=clamp(dot(diffuseColor.rgb,vec3(1.,1.2,1.1)),.36,1.02);
     diffuseColor.rgb=mix(edge,relief*(.43+.66*shade),identityUV.z);
-    #ifdef RECLINING
-      float u=(abs(facePos.x)-.0285)/lidCurve.x;
-      float crease=facePos.y-lidCurve.y-lidCurve.z*u*u-lidCurve.w*u;
-      float cover=(1.-smoothstep(.79,1.15,abs(u)))*smoothstep(.079,.09,facePos.z);
-      float upper=1.-smoothstep(.001,.005,abs(crease-.0025));
-      float lashes=1.-smoothstep(.00018,.0011+fwidth(crease),abs(crease));
-      diffuseColor.rgb=mix(diffuseColor.rgb,edge*.88,cover*upper*.72);
-      diffuseColor.rgb*=1.-.52*cover*lashes;
-    #endif
     diffuseColor.rgb*=clamp(.99+.18*(dust-.5)+.12*(fleck-.5),.88,1.08);
-  #ifdef RECLINING
-  }else if(facePos.y<-.075&&facePos.z>-.05){
-    float depth=smoothstep(.055,.145,-facePos.y);
-    diffuseColor.rgb*=1.+(.29*(dust-.5)+.21*(fleck-.5))*depth;
-  #endif
   }else if(facePos.y>.016){
     float worn=smoothstep(.029,.095,length(facePos.xz));
     float scratch=smoothstep(.62,.78,texture2D(patina,local*vec2(2.,18.)).r);
     diffuseColor.rgb*=1.+worn*((dust-.51)*.96+(fleck-.5)*.92+scratch*.44);
   }
 `
-export function skinMaterial({reclining=false}={}){
+export function skinMaterial(){
   const mat=new T.MeshStandardMaterial({roughness:.79,vertexColors:true,side:T.DoubleSide})
-  if(reclining)mat.defines={RECLINING:1}
-  mat.customProgramCacheKey=()=>reclining?'portrait-resting':'portrait-atlas'
+  mat.customProgramCacheKey=()=> 'portrait-atlas'
   mat.onBeforeCompile=program=>{
     Object.assign(program.uniforms,{scalp:{value:scalp},patina:{value:textile()},identities:{value:texture}})
-    if(reclining)program.uniforms.lidCurve={value:new T.Vector4(lid.span,lid.line,lid.bow,lid.corner)}
     program.vertexShader=shared+'attribute vec3 portrait,likeness;attribute vec4 expression;attribute float glance;\n'+
       program.vertexShader.replace('#include <begin_vertex>',deformation)
-    program.fragmentShader=shared+'uniform vec4 lidCurve;uniform sampler2D scalp,patina,identities;\n'+
+    program.fragmentShader=shared+'uniform sampler2D scalp,patina,identities;\n'+
       program.fragmentShader.replace('#include <color_fragment>',pigment)
   }
   return mat

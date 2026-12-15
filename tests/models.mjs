@@ -57,7 +57,7 @@ for(const t of soundCues){
 }
 assert.equal(response(-1,soundCues),undefined)
 assert.equal(shoreBeat(soundCues.at(-1)+5,0),undefined)
-for(const [id,chapter] of [['ward','hospital'],['transfer','hospital'],['quay','river']]){
+for(const [id,chapter] of [['ward','hospital'],['face','hospital'],['transfer','hospital'],['quay','river']]){
   assert.equal(storyAt(viewpoints.find(v=>v.id===id).time).id,chapter)
 }
 const atlas=await sharp('src/film/identities.webp').metadata()

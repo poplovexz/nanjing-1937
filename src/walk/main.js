@@ -125,6 +125,7 @@ function jump(time,run=true){
 function leaveView(){
   if(viewIndex<0)return
   viewIndex=-1
+  town.pos.orbit=undefined
   town.zoom(0)
   $('#notice').hidden=true
 }
@@ -135,7 +136,7 @@ function closeup(view){
   viewIndex=viewpoints.indexOf(view)
   placeEye(town,view)
   town.draw(t,at,true)
-  notify(view.title+' · 已暂停，按空格或点播放继续')
+  notify(view.orbit?'拖动环看面部 · 滚轮缩放 · 行走返回床边':view.title+' · 已暂停，按空格或点播放继续')
   update()
 }
 function free(){
@@ -170,9 +171,13 @@ function onMove(dt){
   const p=town.pos
   const amount=dt*(key('ShiftLeft')||key('ShiftRight')?city.run:city.step)/Math.max(1,Math.hypot(forward,side))
   p.yaw+=turn*dt*1.44-dx
-  p.pitch=Math.max(-1.37,Math.min(1.23,p.pitch+vertical*dt+dy))
+  p.pitch=Math.max(p.orbit?.pitchMin??-1.37,Math.min(p.orbit?.pitchMax??1.23,p.pitch+vertical*dt+dy))
   dx=dy=0
   if(!side&&!forward)return
+  if(p.orbit){
+    leaveView()
+    p.pitch=Math.max(p.pitch,-.49)
+  }
   const before=onFoot(p.x,p.z)
   town.move(forward*amount,side*amount,t)
   const pocket=sideStreet(p.x,p.z,nearby)
@@ -241,7 +246,7 @@ function input(){
   $('#next').onclick=()=>jump(storyAt(t).end)
   $('#prev').onclick=()=>jump(stops[Math.max(0,stops.indexOf(storyAt(t))-1)].start)
   $('#sound').onclick=()=>{muted=!muted;bus.mute(muted);needs=true}
-  $('#above').onclick=()=>{town.toggle();town.zoom(0);needs=true}
+  $('#above').onclick=()=>{if(town.pos.orbit)leaveView();town.toggle();town.zoom(0);needs=true}
   $('#quiet').onclick=()=>{stage.classList.toggle('hide');needs=true}
   $('#full').onclick=async()=>{
     try{document.fullscreenElement?await document.exitFullscreen():await stage.requestFullscreen()}

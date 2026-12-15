@@ -4,7 +4,10 @@ import {restingArms,settleQuilt,fit,patientPhase} from '../src/tour/bedPose.js'
 import {bedArms} from '../src/tour/bedArms.js'
 import {quilt,linen,beds} from '../src/bedding.js'
 import {repose} from '../src/film/rest.js'
-import {likeness} from '../src/film/likeness.js'
+import {register,faces,atlasSize} from '../src/film/restAtlas.js'
+import {patientHead} from '../src/film/restFace.js'
+import visibility from '../src/film/ward-occlusion.json' with {type:'json'}
+import sharp from 'sharp'
 import men from '../src/film/heads.json' with {type:'json'}
 import women from '../src/film/women.json' with {type:'json'}
 
@@ -83,9 +86,43 @@ for(let id=0;id<=beds.length;id++){
   }
 }
 
-for(const style of [{face:'woman',female:true},{face:'senior',female:true,age:'old'},{face:'worker'}]){
-  const raw=(style.female?women:men)[style.age??'young']
-  const shape=likeness(style,raw)
+for(const file of ['resting-faces','resting-matron']){
+  const {width,height}=await sharp('src/film/'+file+'.webp').metadata()
+  assert.deepEqual([width,height],atlasSize)
+}
+for(const [name,style] of Object.entries(faces)){
+  const raw=(style.female?women:men)[style.senior?'old':'young']
+  const shape=register(style,raw.eye)
+  const levels=[true,false].map((near,index)=>{
+    const g=patientHead(name,near)
+    const {portrait,likeness,position}=g.attributes
+    for(const attr of Object.values(g.attributes))assert(attr.array.every(Number.isFinite))
+    assert(g.index.array.every(i=>i<position.count))
+    const ao=Buffer.from(visibility[name][index],'base64')
+    const breath=g.morphAttributes.position[0]
+    assert.equal(breath.count,position.count)
+    assert(breath.array.some(v=>v>0))
+    assert(breath.array.every(v=>Math.abs(v)<.001))
+    let last=0
+    for(let i=0;i<portrait.count;i++){
+      if(portrait.getZ(i)<=0)continue
+      last=i
+      assert.equal(portrait.getZ(i),style.sheet)
+      if(likeness.getZ(i)>.001){
+        const u=likeness.getX(i),v=likeness.getY(i)
+        assert(u>=0&&u<=1&&v>=0&&v<=1)
+        if(style.sheet===1){
+          const [x,,y]=style.anchor
+          assert.equal(u>.5,x>atlasSize[0]/2)
+          assert.equal(v<.5,y>atlasSize[1]/2)
+        }
+      }
+    }
+    assert.equal(ao.length,last+1,'Run node scripts/film/bakeWard.mjs after editing the head mesh')
+    assert(ao.some(x=>x<180))
+    return g.index.count
+  })
+  assert(levels[0]>2*levels[1])
   const base=[]
   for(let j=0;j<raw.position.length;j+=3){
     const xyz=raw.position.slice(j,j+3)

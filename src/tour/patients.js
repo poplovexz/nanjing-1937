@@ -1,9 +1,11 @@
 import * as T from 'three'
 import {atelier,sphere,tailoring} from '../film/needle.js'
-import {makeHead,skinMaterial} from '../film/portrait.js'
+import {patientHead} from '../film/restFace.js'
+import {patientSkin} from '../film/restSkin.js'
+import visibility from '../film/ward-occlusion.json' with {type:'json'}
 import {textile} from '../film/surface.js'
 import {bedArms} from './bedArms.js'
-import {fit,patientPhase,restingArms,settleQuilt} from './bedPose.js'
+import {fit,patientName,patientPhase,restingArms,settleQuilt} from './bedPose.js'
 import {beds,layout,linen,pillow,quilt} from '../bedding.js'
 
 const palette={
@@ -13,7 +15,7 @@ const palette={
 }
 const portraits=['worker','woman','young','matron','worker','elder']
 const cache=new Map()
-const resting={reclining:true}
+const closeRange=4.8
 const support=fit.head
 const sides=[-1,1]
 
@@ -59,26 +61,36 @@ function torso(id,spec){
 }
 
 function face(group,style,material,head,id){
-  if(!cache.has(style))cache.set(style,makeHead(style,resting))
-  const src=cache.get(style),g=new T.BufferGeometry()
-  g.setIndex(src.index)
-  for(const [key,attr] of Object.entries(src.attributes))g.setAttribute(key,attr)
-  const mood=new T.InstancedBufferAttribute(new Float32Array([0,0,-.28,0]),4)
-  g.setAttribute('expression',mood)
-  g.setAttribute('glance',new T.InstancedBufferAttribute(new Float32Array([0]),1))
-  const portrait=new T.InstancedMesh(g,material,1)
-  portrait.name='卧床患者 · 头部'
-  portrait.castShadow=portrait.receiveShadow=true
+  if(!cache.has(style)){
+    const meshes=visibility[style].map((data,index)=>{
+      const head=patientHead(style,index===0)
+      const attr=head.attributes.portrait
+      const ao=atob(data)
+      for(let i=0;i<ao.length;i++)if(attr.getZ(i)>0)attr.setY(i,ao.charCodeAt(i)/255)
+      return head
+    })
+    cache.set(style,meshes)
+  }
+  const portrait=new T.LOD()
+  portrait.name=patientName(id)
+  for(const [i,geometry] of cache.get(style).entries()){
+    const level=new T.Mesh(geometry,material)
+    level.castShadow=level.receiveShadow=true
+    portrait.addLevel(level,i*closeRange,.09)
+  }
   portrait.position.set(0,support.height,head-support.shift)
   portrait.scale.set(...support.scale)
   group.add(portrait)
   const roll=(id%2?1:-1)*(support.roll+support.drift*Math.cos(id))
   portrait.rotation.set(-Math.PI/2+support.incline,Math.PI,roll,'ZYX')
-  return breath=>{portrait.position.y=support.height+support.lift*breath}
+  return breath=>{
+    portrait.position.y=support.height+support.lift*breath
+    for(const child of portrait.children)child.morphTargetInfluences[0]=breath
+  }
 }
 
 export function patients(scene,board){
-  const cloth=fabric(),skin=skinMaterial(resting)
+  const cloth=fabric(),skin=patientSkin()
   const palms=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,side:T.DoubleSide})
   palms.customProgramCacheKey=()=> 'ward-skin'
   palms.onBeforeCompile=program=>{

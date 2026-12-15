@@ -6,13 +6,13 @@
 
 ![南京 · 1937 第一人称交互网页的城南街市开场](study/preview.jpg)
 
-[打开六组同机位对照图](study/compare.jpg)　·　[鼓楼医院修正前后对照](study/ward-comparison.jpg)　·　[下载 2.1 版离线交互网页](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2.1/nanjing-1937-walk.html)
+[打开六组同机位对照图](study/compare.jpg)　·　[患者面部四个角度](study/ward-angles.jpg)　·　[4K 面部近景](study/ward-face.jpg)　·　[下载 2.2 版离线交互网页](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2.2/nanjing-1937-walk.html)
 
 ## 纪实导览视频《南京大屠杀 · 城内与江岸》
 
-[下载 1080p MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2.1/nanjing-1937-1080p.mp4)　·　[下载 4K MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2.1/nanjing-1937-4k.mp4)　·　[独立中文字幕](study/nanjing-1937-zh.srt)　·　[逐镜史料与剪辑说明](study/城内与江岸.md)
+[下载 1080p MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2.2/nanjing-1937-1080p.mp4)　·　[下载 4K MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2.2/nanjing-1937-4k.mp4)　·　[独立中文字幕](study/nanjing-1937-zh.srt)　·　[逐镜史料与剪辑说明](study/城内与江岸.md)
 
-2.1 版调整了卧床和转运患者的颈部、眼睑、手指与被褥，也修正了医护人员俯身时的手腕方向。交互网页可用 `?view=ward` 查看 03:07 的床边近景，视频的鼓楼医院镜头从 01:02 开始。[第二版](https://github.com/poplovexz/nanjing-1937/releases/tag/city-film-v2)和[第一版仍可下载](https://github.com/poplovexz/nanjing-1937/releases/tag/city-film-v1)。
+2.2 版更新了鼓楼医院五名虚构成年患者的面部模型和皮肤纹理，重拍了视频 01:02 开始的医院镜头。交互网页打开 `?view=face` 可在 03:07 环看患者面部，`?view=ward` 可查看床边全景。[上版手部与颈部对照](study/ward-comparison.jpg)　·　[往期版本](https://github.com/poplovexz/nanjing-1937/releases)
 
 全片 2 分 03 秒。16 个动态镜头由同一套三维街区渲染，只有中文合成旁白，画面内附字幕。影片涉及杀害、押解、纵火和遇难者收殓。街区、人物和镜头顺序均为情境推演。
 
@@ -55,11 +55,13 @@ npm run dev
 
 ## 在街上近看人物
 
-打开步行地图，选择“人物与场景近看”，也可以按 C 依次切换九个位置。画面会暂停，拖动环顾、滚轮改变视野，按空格继续播放。点击“回到路线”恢复跟随。链接可使用 `?view=guard`、`?view=crowd`、`?view=onlookers`、`?view=cloth`、`?view=truck`、`?view=avenue`、`?view=ward`、`?view=transfer`、`?view=quay`。每个入口使用同一座城、同一组人物和同一条时间轴。
+打开步行地图，选择“人物与场景近看”，也可以按 C 依次切换十个位置。画面会暂停，拖动环顾、滚轮改变视野，按空格继续播放。点击“回到路线”恢复跟随。链接可使用 `?view=guard`、`?view=crowd`、`?view=onlookers`、`?view=cloth`、`?view=truck`、`?view=avenue`、`?view=ward`、`?view=face`、`?view=transfer`、`?view=quay`。每个入口使用同一座城、同一组人物和同一条时间轴。
 
 服装轮廓参照[南京大学档案馆图 4 所示的 1937 年 12 月 17 日日军入城式](https://historymuseum.nju.edu.cn/info/1201/70961.htm)。立领、领章与竖式肩章的时代区分参考[军服考辨文章](https://www.thepaper.cn/newsDetail_forward_3225226)，帽盔上的星形标记参考[南京考古报道](https://www.zgjssw.gov.cn/shixianchuanzhen/nanjing/202504/t20250403_8473003.shtml)。入城式照片只用于比较服装外形，不证明街口事件的经过。模型的具体衣色、磨损、个人装束、表情、动作均为美术推演，不据以识别军衔、部队或个人。
 
 病房和送医门板分别设置卧姿人物、病衣、枕头和被褥。观察床边可见随呼吸变化的被面和病人的手。床位数量、伤员相貌、医护动作、车身造型与树种均属美术推演。开场街口的两次枪声用于说明综合情境，不能当作某一案件的原始记录。中山码头一段依据[纪念馆刊载的刘永兴证言](https://www.19371213.com.cn/sylm/xwzx/202601/t20260114_5766258.html)表现集体屠杀，具体动作、时间间隔和烟尘由创作者编排。
+
+“患者面部近看”支持拖动环看、滚轮缩放，按 WASD 即可恢复床边行走。[患者面部制作说明](study/ward-textures.md)包含贴图、五官参数、光照和测试步骤。
 
 面部图集 `src/film/identities.webp` 使用八张 AI 生成的虚构成年面孔。替换图集时，同步修改 `likeness.js` 中的图像尺寸与五官定位坐标。它和下面的 MakeHuman 底图是两份独立资源。
 
@@ -71,7 +73,7 @@ python3 scripts/film/heads.py .cache/heads --female
 node scripts/film/atlas.mjs /path/to/unpacked/assets
 ```
 
-执行 `npm run test:models` 可检查床位网格、树木和声画时点。单独运行 `node tests/ward.mjs` 可验证 12 张病床及门板上患者的颈部形状、腕部方向与呼吸起伏时的指腹间距。保持开发服务器运行，执行 `node tests/characters.mjs` 可检查头部、全身、服装、近景链接和交互。用 `node tests/portraits.mjs guard crowd onlookers cloth truck avenue ward transfer quay` 从网页导出九张带有复原标注的 4K 图。镜头拉近后会按画面中心的距离调整景深，俯瞰与低负载模式会简化实时光影。4K 指导出的像素尺寸。
+执行 `npm run test:models` 可检查床位网格、树木和声画时点。单独运行 `node tests/ward.mjs` 可验证 12 张病床及门板上患者的颈部形状、腕部方向与呼吸起伏时的指腹间距。保持开发服务器运行，执行 `node tests/characters.mjs` 可检查头部、全身、服装、近景链接和交互。用 `node tests/portraits.mjs guard crowd onlookers cloth truck avenue ward face transfer quay` 从网页导出十张带有复原标注的 4K 图。镜头拉近后会按画面中心的距离调整景深，俯瞰与低负载模式会简化实时光影。4K 指导出的像素尺寸。
 
 ## 构建与协作
 

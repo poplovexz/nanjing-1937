@@ -7,8 +7,8 @@ const neck={
   collar:-.188,flare:.005,chin:[.046,.026],nape:[-.032,-.066]
 }
 export const lid={
-  span:.0158,spanFade:.0036,depth:[.074,.089],height:.014,
-  line:-.0036,bow:.002,corner:.0006,rise:.0016,crease:.00075
+  span:.0152,bow:.0022,corner:.00055,aperture:.0106,
+  width:1.29,rise:.00115,crease:.00028,edge:-.0012
 }
 
 function restingNeck(x,y,z){
@@ -26,20 +26,23 @@ function restingNeck(x,y,z){
   ]
 }
 
-// Shape the rim into a curved closed lid before normals are calculated. Do
-// not squash an open eye flat or translate an eyeball through the cheek.
+// A continuous upper and lower lid over the eye socket. The crease runs
+// through the lash roots and recedes toward the outer canthus.
+export const lashLine=(u,shape)=>shape.seam+lid.bow*u*u+lid.corner*u
+export const lidRadius=(u,y)=>Math.hypot(u/lid.width,(y+.0012)/lid.aperture)
+export function lidSurface(u,y,shape){
+  const d=y-lashLine(u,shape)
+  const dome=shape.depth+lid.rise-.00485*u*u-.0025*u
+  const pad=.00114*Math.exp(-(((d-.004)/.0041)**2))
+  const fold=lid.crease*Math.exp(-((d/.00071)**2))
+  return dome+pad-fold+.11*d-.00076*ramp(0,.006,-d)
+}
 export function repose(x,y,z,eye,shape){
   if(y<neck.start)return restingNeck(x,y,z)
-  const l=lid
-  const offset=Math.abs(x)-eye
-  const arc=offset/l.span
-  const across=ramp(l.span+l.spanFade,l.span,Math.abs(offset))
-  const band=ramp(l.height,.004,Math.abs(y))*ramp(...l.depth,z)*across
-  if(!band)return [x,y,z]
-  const line=l.line+l.bow*arc*arc+l.corner*arc
-  const opening=y>shape.eyeY?shape.hi+.00045:shape.lo-.00035
-  const height=y+(line-opening)*band
-  const curve=shape.depth+l.rise-.0058*arc*arc
-  const relief=curve-.28*Math.abs(height-line)+l.crease*ramp(line,line+.002,height)
-  return [x,height,mix(z,relief,band)]
+  const u=(Math.abs(x)-eye)/lid.span
+  const r=lidRadius(u,y)
+  if(r>1.42||z<.068)return [x,y,z]
+  const blend=ramp(1.42,.97,r)*ramp(.068,.081,z)
+  const surface=lidSurface(u,y,shape)+lid.edge*ramp(.925,.67,r)
+  return [x,y,mix(z,surface,blend)]
 }

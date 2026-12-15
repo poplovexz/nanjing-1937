@@ -14,6 +14,7 @@ export const fit={
   hand:{end:.174,span:.078,blend:.048,shadow:.26,compression:.001}
 }
 
+export const patientName=id=>`卧床患者 · 头部 ${id+1}`
 export const patientPhase=id=>id*fit.phaseStep
 const up=new T.Vector3(0,1,0)
 export function restingArms(spec,id,phase){

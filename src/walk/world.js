@@ -70,6 +70,7 @@ export async function createCity(canvas){
     camera.aspect=w/h
     camera.updateProjectionMatrix()
   }
+  const focusPoint=new T.Vector3()
   function draw(t,clock,force=false,exporting=false,lens){
     const {x,z,yaw,pitch}=pos
     if(lens){
@@ -78,6 +79,15 @@ export async function createCity(canvas){
     }else if(above){
       camera.position.set(x+13,city.skyHeight,z+51)
       camera.lookAt(x,1,z-12)
+    }else if(pos.orbit){
+      const {subject,distance,verticalOffset,pitchMin,pitchMax}=pos.orbit
+      const target=scene.getObjectByName(subject)
+      target.getWorldPosition(focusPoint)
+      pos.pitch=clamp(pitch,pitchMin,pitchMax)
+      camera.rotation.set(pos.pitch,-yaw,0)
+      camera.position.copy(focusPoint)
+      camera.translateZ(distance)
+      camera.translateY(verticalOffset)
     }else{
       camera.position.set(x,city.eye+heightAt(x,z),z)
       camera.rotation.set(pitch,-yaw,0)
@@ -145,10 +155,10 @@ export async function createCity(canvas){
   }
   return {elapsed,pos,move,draw,frame,resize,capture,bounds,blocked,
     reduce:()=>{if(!low){low=true;resize()}},
-    guided(t){syncGuided(elapsed,t);Object.assign(pos,path(t))},
-    follow(t,dt){advanceStreets(elapsed,pos,dt,t);Object.assign(pos,path(t))},
+    guided(t){pos.orbit=undefined;syncGuided(elapsed,t);Object.assign(pos,path(t))},
+    follow(t,dt){pos.orbit=undefined;advanceStreets(elapsed,pos,dt,t);Object.assign(pos,path(t))},
     advance:dt=>advanceStreets(elapsed,pos,dt),
     toggle:()=>above=!above,
     get above(){return above},
-    zoom:d=>{dragZoom=d===0?1:clamp(dragZoom+d,.57,1.19)}}
+    zoom:d=>{dragZoom=d===0?1:clamp(dragZoom+d,pos.orbit?.minimumZoom??.57,1.19)}}
 }

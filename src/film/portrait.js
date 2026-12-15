@@ -1,6 +1,5 @@
 import * as T from 'three'
 import {atelier,small,sphere,cyl,mesh,tailoring} from './needle.js'
-import {repose} from './rest.js'
 import {likeness} from './likeness.js'
 export {skinMaterial} from './skin.js'
 import {headwear} from './uniform.js'
@@ -20,7 +19,7 @@ const styles={
 export const headStyles=Object.keys(styles)
 const toColor=hex=>new T.Color(hex)
 function hair(k,s){
-  const {female,nurse,age,gear,cap,reclining}=s
+  const {female,nurse,age,gear,cap}=s
   const old=age==='old',cropped=!!(gear||cap)
   const base=old?lightHair:darkHair
   const rng=randomSeries(female?16:2)
@@ -33,7 +32,7 @@ function hair(k,s){
     const taper=Math.sqrt(Math.max(.0001,1-(Math.max(0,y-.022)/(female?.105:.093))**2))*(1-.24*ramp(-.015,-.077,y))
     const z=.003+(f>0?.108:.113)*taper*f
     const vol=cropped?-.003:(female?.011:.005)*Math.sin(Math.PI*h)
-    return [w*(.081*taper+vol)+center*h,y-(cropped?.012:0)*h,z+f*vol-.014*h+(reclining?.005:.02)*ramp(-.04,-.089,y)]
+    return [w*(.081*taper+vol)+center*h,y-(cropped?.012:0)*h,z+f*vol-.014*h+.02*ramp(-.04,-.089,y)]
   }
   const rows=14,columns=90,xyz=[],idx=[]
   for(let i=0;i<=rows;i++)for(let j=0;j<columns;j++){
@@ -52,7 +51,7 @@ function hair(k,s){
       const a=tau*(j+rng()*.84)/count
       const spin=(female?.59:.37)+.12*rng()
       const stray=rng()<.36
-      const offset=rng()*(stray?.18:.025)-(reclining?.042:.021)
+      const offset=rng()*(stray?.18:.025)-.021
       const length=stray?.16+rng()*.43:.87
       const spread=.003+rng()*(stray?.006:.017)
       const shade=(old?1.22:.83)*(.53+rng()*1.28)
@@ -77,20 +76,7 @@ function hair(k,s){
     let strand=0
     k.add(mesh(vertices,triangles),()=>toColor(base).multiplyScalar(tone[strand++]))
   }
-  if(reclining){
-    // Turn the hair shell back into the scalp at the temple and nape.
-    const rim=[],edge=[]
-    const nape=new T.SphereGeometry(1,32,22)
-    k.add(nape,base,[0,-.03,-.064],[.069,.053,.046])
-    for(let i=0;i<columns;i++){
-      const base=root(tau*i/columns,0)
-      rim.push(...base,base[0]*.74,base[1]+.014,base[2]*.69)
-      const a=2*i,b=2*((i+1)%columns)
-      edge.push(a,a+1,b,b,a+1,b+1)
-    }
-    k.add(mesh(rim,edge),base)
-  }
-  if(female&&!reclining){
+  if(female){
     k.add(sphere,base,[0,-.018,-.091],[.069,.072,.041])
     k.add(sphere,base,[0,-.048,-.129],[.048,.044,.049])
     for(let i=0;i<12;i++){
@@ -100,7 +86,7 @@ function hair(k,s){
         [.022*Math.sin(a),-.057+.027*Math.cos(a),-.159]],.0026,old?0x605b55:0x342d24)
     }
   }
-  if(female&&!nurse&&!old&&!reclining){
+  if(female&&!nurse&&!old){
     for(const side of [-1,1]){
       for(let i=0;i<13;i++){
         const begin=root(side*(.54+i*.069),.31)
@@ -145,19 +131,12 @@ function complexion(k,s){
     uv.push(...shape.sample(coords[j],coords[j+1],coords[j+2]))
     const jaw=ramp(-.029,-.1,coords[j+1])
     // Compress the flat edge of the neck into the pivot, keeping the chin free.
-    const trim=s.reclining?0:ramp(-.078,-.14,coords[j+1])*ramp(.077,.048,coords[j+2])
+    const trim=ramp(-.078,-.14,coords[j+1])*ramp(.077,.048,coords[j+2])
     coords[j]*=1-.6*trim
     coords[j+2]=coords[j+2]*(1-trim)-.01*trim
     coords[j]*=1+(shape.jaw-1)*jaw
     coords[j+1]*=1-(female?.012:.045)*jaw
     coords[j+2]+=(shape.jaw-1)*.034*jaw
-    if(s.reclining){
-      const [x,y,z]=repose(coords[j],coords[j+1],coords[j+2],raw.eye,shape)
-      coords[j]=x
-      coords[j+1]=y
-      coords[j+2]=z
-      if(!a)pixels.fill(0,pixels.length-3)
-    }
   }
   g.setAttribute('position',new T.Float32BufferAttribute(coords,3))
   g.setAttribute('portrait',new T.Float32BufferAttribute(pixels,3))
@@ -173,15 +152,10 @@ function complexion(k,s){
     return base.multiplyScalar((1-socket*.17-shadow-under*.23)*(.84+.16*ramp(-.02,.07,z)))
       .lerp(toColor(age==='old'?lightHair:darkHair),scalp)
   })
-  if(!s.reclining)eyes(k,raw,shape)
-  else{
-    const shade=0x53362c
-    for(const d of [-1,1])k.add(eyeball,shade,[d*raw.eye,-.003,shape.depth-.013],[.016,.009,.012])
-    k.add(eyeball,shade,[0,female?-.064:-.074,.07],[.03,.01,.012])
-  }
+  eyes(k,raw,shape)
 }
-export function makeHead(name,{reclining=false}={}){
-  const style={...styles[name],reclining}
+export function makeHead(name){
+  const style=styles[name]
   const k=atelier(true)
   complexion(k,style)
   hair(k,style)
