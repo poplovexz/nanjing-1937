@@ -1,3 +1,5 @@
+import {qinhuai} from '../landmarks/qinhuai.js'
+import {plot,drawCityGround,buildTemple} from './districts.js'
 import {scenes} from './incidents.js'
 import {streetWear} from './detail.js'
 import {workshop,pi,ink} from '../workshop.js'
@@ -186,10 +188,10 @@ export function buildStreets(scene,library,solid){
     return g
   }
   const ground=kit(0)
-  ground.panel('earth',[0,-.268,31],[390,.44,208])
+  drawCityGround(ground)
   ground.panel('paving',[0,-.085,17],[12,.168,180],0xf1f0f1)
   for(const z of [80,55,29,3,-23,-49])ground.panel('paving',[0,-.094,z],[145,.157,8])
-  for(const s of [-1,1])for(const x of [17,31,46])ground.panel('paving',[s*x,-.129,s<0?32:23],[6,.193,s<0?166:183])
+  const temple=buildTemple(kit,store,solid)
   for(const s of [-1,1])for(let i=0;i<2;i++){
     const x=s*(5.6+i*1.12)
     for(const [lo,hi] of city.grids){
@@ -220,19 +222,20 @@ export function buildStreets(scene,library,solid){
     z===-66&&x<0&&x!==-10
   const shopfronts=scenes.filter(s=>s.kind==='arson'||s.kind==='sack')
   let seed=0
-  for(const [low,high] of city.grids){
+  for(const [a,b] of city.grids){
     for(const side of [-1,1]){
       const base=kit(++seed)
       for(const column of city.columns){
-        const x=column*side,mid=(low+high)/2
-        if(vacant(x,low))continue
+        const x=column*side,parcel=plot(x,a,b)
+        if(!parcel||vacant(x,a))continue
+        const [low,high]=parcel,mid=(low+high)/2
         const detail=kit(++seed)
         const count=Math.round((high-low)/city.blockWidth),span=(high-low)/count
         for(let i=0;i<count;i++){
           const z=low+(i+.5)*span
           const active=shopfronts.find(s=>Math.abs(s.z-z)<=span/2&&Math.abs(s.x-(x-side*city.depth/2))<4.1)
           const damaged=column===10&&low===84?i===0:base.random()<.21
-          const burnt=damaged&&!active
+          const burnt=damaged&&!active&&!(x>qinhuai.east&&low>qinhuai.arch)
           const highRise=base.random()>.29||low===84||!!active
           const h=highRise?base.between(5.9,7.6):base.between(3.61,4.44)
           if(burnt&&base.random()>.4||burnt&&low===84)flames.push([x-side*4.3,z])
@@ -248,13 +251,14 @@ export function buildStreets(scene,library,solid){
   const bg=kit(++seed)
   for(let i=0;i<890;i++){
     const x=bg.between(-220,220),z=bg.between(-73,203)
-    if(Math.abs(x)<65&&z<113)continue
+    if(Math.abs(x)<city.walls[1]+5&&z<115)continue
     const h=bg.between(3.1,9)
     bg.box(bg.pick([0x807468,0xa09584,0x777778]),[x,h*.5,z],[7.9,h,8.2])
     for(const s of [-1,1])bg.box(p.tile,[x,h+.75,z+s*2.21],[8.25,.23,4.84],[s*.34,0,0])
   }
   store(bg,'远处街坊')
   return {kit,store,flames,library,update(eye,above){
+    temple.visible=above||eye.z>city.gate&&eye.x>city.walls[0]*.69
     for(const obj of near)obj.group.visible=!above&&Math.hypot(eye.x-obj.x,eye.z-obj.z)<city.limit
   }}
 }

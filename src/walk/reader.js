@@ -2,10 +2,18 @@ import {viewpoints} from './viewpoints.js'
 import {scenes} from './incidents.js'
 import {records} from '../sources.js'
 import {chapters,idsFor} from '../chapters.js'
+import {plot,campusPlot} from './districts.js'
+import {qinhuai as q} from '../landmarks/qinhuai.js'
 import {city} from './terrain.js'
 import {route,stops,clock} from './route.js'
 import {indexLabel,pathFor} from '../config.js'
 const $=s=>document.querySelector(s)
+const landmarks=viewpoints.filter(v=>v.landmark)
+const markers=[
+  {id:'fuzimiao',label:'夫子庙',x:q.axis,z:q.arch},
+  {id:'suiyuan',label:'金女大',x:(campusPlot.west+campusPlot.east)*.5,z:campusPlot.axis}
+]
+const markerWidth=25,markerHeight=10
 const testimony=(title,slug,note)=>({title,note,owner:records.shore.owner,url:new URL(slug,records.shore.url).href})
 const archive={...records,
   diaries:testimony('程瑞芳、魏特琳日记对读','/information/news/202404/t20240430_4657689.html','12 月 14 日和 21 日的日记分别写到街头的遇难者和遭劫掠、焚毁的商店。'),
@@ -16,6 +24,7 @@ function chart(pos,stop){
   const map=$('#chart'),ctx=map.getContext('2d')
   const [west,east,north,south]=city.walls
   const scale=map.width/(east-west+12)
+  map.height=Math.ceil(scale*(south-north+38))
   ctx.scale(scale,scale)
   ctx.translate(6-west,22-north)
   const rect=(x,z,w,d,color)=>{ctx.fillStyle=color;ctx.fillRect(x,z,w,d)}
@@ -25,8 +34,12 @@ function chart(pos,stop){
   for(const [a,b] of city.grids)for(const col of city.columns)for(const side of [-1,1]){
     const x=side*col
     if(stops.slice(1).some(({point:[u,v]})=>Math.abs(u-x)<10&&v>a&&v<b))continue
-    rect(x-city.depth/2,a,city.depth,b-a,'#534e45')
+    const parcel=plot(x,a,b)
+    if(parcel)rect(x-city.depth/2,parcel[0],city.depth,parcel[1]-parcel[0],'#534e45')
   }
+  rect(q.west,q.bank,q.east-q.west,q.opposite-q.bank,'#53767a')
+  rect(q.bridge-q.span/2,q.bank,q.span,q.opposite-q.bank,'#bba487')
+  rect(campusPlot.west,campusPlot.axis-campusPlot.half,campusPlot.east-campusPlot.west,campusPlot.half*2,'#4b533f')
   for(const {x,z} of scenes)rect(x-1.42,z-1.42,2.84,2.84,'#ee9875')
   ctx.strokeStyle='#e6b883';ctx.lineWidth=1.22;ctx.beginPath()
   route.forEach(([,x,z])=>ctx.lineTo(x,z))
@@ -39,6 +52,11 @@ function chart(pos,stop){
     ctx.fillStyle=s===stop?'#b94b38':'#e5d3b1';ctx.fill()
     ctx.fillStyle=s===stop?'#fff':'#211f1b'
     ctx.fillText(String(i+1),x,z+.4)
+  }
+  for(const {label,x,z} of markers){
+    rect(x-markerWidth/2,z-markerHeight/2,markerWidth,markerHeight,'#855032')
+    ctx.fillStyle='#fff1d9'
+    ctx.fillText(label,x,z+.4)
   }
   ctx.translate(pos.x,pos.z);ctx.rotate(pos.yaw)
   ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(3.7,4);ctx.lineTo(0,2.4);ctx.lineTo(-3.7,4);ctx.closePath()
@@ -64,7 +82,7 @@ function notes(stop){
 const guide=`<h3>做一名见证者</h3>
 <p>全程以第一人称沿街步行。时间轴把多处事件串成一段行程，右上角的步行地图可以定位和回看。现场含模拟枪声和集体杀害，可暂停、静音或跳到下一段。</p>
 <p>按 W A S D 或拖动屏幕摇杆可自行行走，按住 Shift 加快。拖动画面环顾，方向键也可转头，滚轮改变视野。自由步行时，走近下一处会开始讲述。走近街角时，周围的情境会同时展开。走进支巷，配音转为当地的讲述。离开后继续主线。按 R 在原地回看周围的事件。点击底部“回到路线”恢复跟随。</p>
-<p>从步行地图选择“人物与场景近看”，或按 C 切换近景。进入时画面暂停，可拖动观察或用滚轮调整视野。空格暂停或继续，V 俯瞰，H 隐藏界面，M 静音。双击画面也能恢复界面。相机按钮可导出 3840 × 2160 图片。</p>
+<p>从步行地图上方可以直达夫子庙、文德桥和金陵女子文理学院。选择“人物与场景近看”，或按 C 切换近景。进入时画面暂停，可拖动观察或用滚轮调整视野。空格暂停或继续，V 俯瞰，H 隐藏界面，M 静音。双击画面也能恢复界面。相机按钮可导出 3840 × 2160 图片。</p>
 <h3>阅读这座城</h3>
 <p>三维街区压缩了南京城的距离。由档案、日记和幸存者口述支持的事件与为连贯叙事补足的空间分别说明。声音为合成配音，情境对白为创作。</p>
 <p>材质取自 <a href="https://polyhaven.com/license" target="_blank" rel="noopener">Poly Haven</a>，成年面部基于 MakeHuman，均为 CC0 资产。</p>`
@@ -73,7 +91,10 @@ export function showPanel(kind,stop,pos,jump,visit,closeup){
   const content=$('#details')
   $('#panel h2').textContent=kind==='map'?'步行地图':kind==='help'?'操作与复原说明':stop.title+' · 史料'
   if(kind==='map'){
-    content.innerHTML='<p>白色箭头标出你的位置。点击橙色方块可回看街头情境，或在下方按事件选一条支巷。相同类型会在多处出现。</p><div class="grid"><canvas id="chart" width="540" height="870" aria-label="步行路线示意图"></canvas><div class="links"></div></div>'
+    content.innerHTML='<p>点击地名直达建筑近景。白色箭头标出你的位置。点击橙色方块可回看街头情境，或在下方按事件选一条支巷。相同类型会在多处出现。</p><div class="grid"><canvas id="chart" width="540" height="870" aria-label="步行路线示意图"></canvas><div class="links"></div></div>'
+    const shortcuts=document.createElement('div')
+    shortcuts.className='landmarkViews'
+    content.querySelector('.grid').before(shortcuts)
     chart(pos,stop)
     const map=$('#chart')
     const [west,east,north]=city.walls
@@ -83,6 +104,8 @@ export function showPanel(kind,stop,pos,jump,visit,closeup){
       const x=(e.clientX-box.left)*map.width/box.width/scale+west-6
       const z=(e.clientY-box.top)*map.height/box.height/scale+north-22
       const gap=s=>Math.hypot(s.x-x,s.z-z)
+      const marker=markers.find(m=>Math.abs(x-m.x)<=markerWidth/2&&Math.abs(z-m.z)<=markerHeight/2)
+      if(marker)return ()=>closeup(landmarks.find(v=>v.id===marker.id))
       const station=stops.find(s=>Math.hypot(s.point[0]-x,s.point[1]-z)<5.5)
       if(station)return ()=>jump(station.start)
       const nearest=scenes.filter(s=>gap(s)<5.1).sort((a,b)=>gap(a)-gap(b))[0]
@@ -107,7 +130,8 @@ export function showPanel(kind,stop,pos,jump,visit,closeup){
       b.textContent=v.title
       b.dataset.view=v.id
       b.onclick=()=>{layer.close();closeup(v)}
-      $('#views').append(b)
+      if(v.landmark)shortcuts.append(b)
+      else $('#views').append(b)
     }
     stops.forEach((s,i)=>{
       const b=document.createElement('button')

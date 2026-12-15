@@ -6,7 +6,21 @@
 
 ![南京 · 1937 第一人称交互网页的城南街市开场](study/preview.jpg)
 
-[打开六组同机位对照图](study/compare.jpg)　·　[患者面部四个角度](study/ward-angles.jpg)　·　[4K 面部近景](study/ward-face.jpg)　·　[下载 2.3.1 版离线交互网页](https://github.com/poplovexz/nanjing-1937/releases/download/city-walk-v2.3.1/nanjing-1937-walk.html)
+[打开六组同机位对照图](study/compare.jpg)　·　[患者面部四个角度](study/ward-angles.jpg)　·　[4K 面部近景](study/ward-face.jpg)　·　[下载 2.4 版离线交互网页](https://github.com/poplovexz/nanjing-1937/releases/download/city-walk-v2.4/nanjing-1937-walk.html)
+
+## 2.4 版 · 夫子庙和随园
+
+步行地图顶部有三个建筑近景入口。跟随讲述时，约 00:28 从文德桥回望夫子庙，约 02:09 从领粥队伍后面望向随园。独立场景可选“城南街市”中的“夫子庙前”和“金女大难民所”中的“随园与大草坪”。视频保留原有剪辑。
+
+[四个机位实机图](study/landmarks.jpg)　·　[夫子庙](study/fuzimiao.jpg)　·　[泮池与照壁](study/qinhuai.jpg)　·　[100 号楼](study/suiyuan.jpg)　·　[东院领粥](study/east-court.jpg)
+
+夫子庙的前后关系参照[中国孔庙保护协会](https://www.kmbhxh.cn/txwm/zg/2017-03-06/147.html)的布局说明。建模参考了[南京晨报刊载的清末木坊老照片](https://k.sina.com.cn/article_2188202475_826d51eb02000kq0y.html)与[标注为 1939 年的泮池照片](https://k.sina.cn/article_6466247502_1816b1b4e02000irlu.html)。两张照片分属不同年代。模型中的题字、广告、桥面和建筑破损状态都含有推演。
+
+金陵女子文理学院以[南京师范大学刊物中的早期校园照片，第 72 至 73 页](https://jny.njnu.edu.cn/__local/3/6B/AE/29D8847AC1BEC1B76DC7EAF9D9D_48143F0E_1636952.pdf?e=.pdf#page=74)、[南京党史网建筑资料](https://dsb.nanjing.gov.cn/yzyj/201311/t20131106_2083923.html)和[南京市文旅局的布局说明](https://wlj.nanjing.gov.cn/whyw/202409/t20240919_4768029.html)为依据。主楼正面另参照[修缮后照片](https://www.thepaper.cn/newsDetail_forward_31938991)。东院粥厂据[王瑞颐的回忆](https://www.19371213.com.cn/information/news/202311/t20231122_4103700.html)表现，主楼与粥厂之间的距离经过压缩。
+
+建筑几何可在 [src/landmarks](src/landmarks) 中修改。街区为两处建筑腾出了地块，原来分布在这些地块内的通用支巷情境已移至外围街巷。整张地图和建筑尺寸都未按实地测绘。原始照片和校刊仅提供来源链接。
+
+## 往期更新
 
 2.3.1 版调整了鼓楼医院卧床患者的手肘和手腕位置。近景中的双手上下错开，指腹沿被面弧度落下，呼吸时双手与被面一起起伏。打开步行地图，选择“患者双手近看”，也可直接用 `?view=hands` 进入。
 
@@ -14,7 +28,7 @@
 
 2.3 版交互网页更新了病号服、医护长衣和街上人物的冬装。打开步行地图，选择“病衣与袖口近看”，拖动可绕着胸前的衣片观察，滚轮缩放，按 WASD 回到床边。服装剪裁和颜色为美术推演。近景袖子随关节角度弯曲，衣摆随步幅和俯身程度变化，未做逐根纱线的物理仿真。
 
-[三组同机位服装对照，左侧为旧版](study/garments.jpg)　·　[4K 病衣近景](study/ward-gown.jpg)　·　[下载六处场景离线版](https://github.com/poplovexz/nanjing-1937/releases/download/city-walk-v2.3.1/nanjing-1937-explore.html)
+[三组同机位服装对照，左侧为旧版](study/garments.jpg)　·　[4K 病衣近景](study/ward-gown.jpg)　·　[下载六处场景离线版](https://github.com/poplovexz/nanjing-1937/releases/download/city-walk-v2.4/nanjing-1937-explore.html)
 
 ## 纪实导览视频《南京大屠杀 · 城内与江岸》
 
@@ -63,7 +77,7 @@ npm run dev
 
 ## 在街上近看人物
 
-打开步行地图，选择“人物与场景近看”，也可以按 C 依次切换十二个位置。画面会暂停，拖动环顾、滚轮改变视野，按空格继续播放。点击“回到路线”恢复跟随。链接可使用 `?view=guard`、`?view=crowd`、`?view=onlookers`、`?view=cloth`、`?view=truck`、`?view=avenue`、`?view=ward`、`?view=face`、`?view=gown`、`?view=hands`、`?view=transfer`、`?view=quay`。每个入口使用同一座城、同一组人物和同一条时间轴。
+打开步行地图，选择“人物与场景近看”，也可以按 C 依次切换十五个位置。画面会暂停，拖动环顾、滚轮改变视野，按空格继续播放。点击“回到路线”恢复跟随。链接可使用 `?view=guard`、`?view=crowd`、`?view=onlookers`、`?view=cloth`、`?view=truck`、`?view=avenue`、`?view=fuzimiao`、`?view=qinhuai`、`?view=suiyuan`、`?view=ward`、`?view=face`、`?view=gown`、`?view=hands`、`?view=transfer`、`?view=quay`。每个入口使用同一座城、同一组人物和同一条时间轴。
 
 服装轮廓参照[南京大学档案馆图 4 所示的 1937 年 12 月 17 日日军入城式](https://historymuseum.nju.edu.cn/info/1201/70961.htm)。立领、领章与竖式肩章的时代区分参考[军服考辨文章](https://www.thepaper.cn/newsDetail_forward_3225226)，帽盔上的星形标记参考[南京考古报道](https://www.zgjssw.gov.cn/shixianchuanzhen/nanjing/202504/t20250403_8473003.shtml)。入城式照片只用于比较服装外形，不证明街口事件的经过。模型的具体衣色、磨损、个人装束、表情、动作均为美术推演，不据以识别军衔、部队或个人。
 
@@ -83,7 +97,7 @@ python3 scripts/film/heads.py .cache/heads --female
 node scripts/film/atlas.mjs /path/to/unpacked/assets
 ```
 
-执行 `npm run test:models` 可检查床位网格、树木和声画时点。单独运行 `node tests/ward.mjs` 可验证 12 张病床及门板上患者的颈部形状、腕部方向与呼吸起伏时的指腹间距。保持开发服务器运行，执行 `node tests/characters.mjs` 可检查头部、全身、服装、近景链接和交互。用 `node tests/portraits.mjs guard crowd onlookers cloth truck avenue ward face gown hands transfer quay` 从网页导出十二张带有复原标注的 4K 图。镜头拉近后会按画面中心的距离调整景深，俯瞰与低负载模式会简化实时光影。4K 指导出的像素尺寸。
+执行 `npm run test:models` 可检查床位网格、树木和声画时点。单独运行 `node tests/ward.mjs` 可验证 12 张病床及门板上患者的颈部形状、腕部方向与呼吸起伏时的指腹间距。保持开发服务器运行，执行 `node tests/characters.mjs` 可检查头部、全身、服装、近景链接和交互。用 `node tests/portraits.mjs guard crowd onlookers cloth truck avenue fuzimiao qinhuai suiyuan ward face gown hands transfer quay` 从网页导出十五张带有复原标注的 4K 图。镜头拉近后会按画面中心的距离调整景深，俯瞰与低负载模式会简化实时光影。4K 指导出的像素尺寸。
 
 ## 构建与协作
 
@@ -134,10 +148,10 @@ node scripts/film/atlas.mjs /path/to/unpacked/assets
 
 | 地点 | 演示时长 | 分段 |
 | --- | --- | --- |
-| 城南街市 | 30 秒 | 沿街抢掠、街区起火、市民逃难 |
+| 城南街市 | 30 秒 | 沿街抢掠、夫子庙前、市民逃难 |
 | 新路口五号 | 32 秒 | 两户人家、日军闯入、姐妹幸存 |
 | 下关江岸 | 52 秒 | 闯入民宅、押往下关、江岸拘押、捆绑、集体屠杀、纵火灭迹、幸存者的回忆 |
-| 金女大难民所 | 30 秒 | 难民入校、排队领粥、安置与救助 |
+| 金女大难民所 | 30 秒 | 随园与大草坪、排队领粥、安置与救助 |
 | 鼓楼医院 | 32 秒 | 伤员送医、病房救治、战后证言 |
 | 城郊收殓 | 30 秒 | 收殓与转运、记录与核对、安葬与悼念 |
 

@@ -1,3 +1,5 @@
+import {temple,qinhuai} from '../landmarks/qinhuai.js'
+import {signMaker} from '../walk/fabric.js'
 import * as T from 'three'
 import {makeModel} from '../models.js'
 import {ink as c,workshop,pi} from '../workshop.js'
@@ -17,13 +19,20 @@ export function part(scene,name,build){
 }
 function decoration(scene,place){
   const interior=['hospital','home'].includes(place)
+  if(place==='market'){
+    const k=workshop(config.seed),sign=signMaker()
+    k.signs={}
+    k.sign=(...args)=>sign(k,...args)
+    k.pivot([-qinhuai.axis,0,-16-qinhuai.arch],0,()=>temple(k,undefined,false))
+    scene.add(k.finish('夫子庙前的木坊与庙门',k.signs))
+  }
   part(scene,'周边环境',({box,pivot,house,beam,tree,between,ball})=>{
     box(c.ground,[0,-.28,0],[270,.52,270])
     if(place==='market'){
-      for(const edge of [-1,1])pivot([0,0,edge*27],edge>0?pi:0,()=>house(16,5,5.71))
+      pivot([0,0,27],pi,()=>house(16,5,5.71))
       for(const s of [-1,1]){
-        for(let i=0;i<5;i++)for(const edge of [-1,1]){
-          pivot([6.74*s,0,edge*(15+6*i)],-s*pi/2,()=>house(5.89,5,between(4.5,6.33),i%3===0))
+        for(let i=0;i<5;i++){
+          pivot([6.74*s,0,15+6*i],-s*pi/2,()=>house(5.89,5,between(4.5,6.33),i%3===0))
         }
         box(c.paving,[0,.005,24*s],[8,.035,24])
         for(let j=0;j<8;j++)box(j%2?c.rail:c.wood,[s*3.45,.24+(j%2)*.34,-9.43+j*2.47],[.65,.5,.74],[0,between(-.3,.3),0])
@@ -62,12 +71,12 @@ function decoration(scene,place){
       for(const x of [-6,0,6])pivot([x,0,-12.4],0,()=>house(5.9,4,5.1))
       return
     }
-    for(let i=0;i<38;i++){
+    if(place!=='college')for(let i=0;i<38;i++){
       const a=i*.85,rad=between(16,30)
       tree(Math.sin(a)*rad,Math.cos(a)*rad,between(5,11))
     }
     if(place==='college'){
-      for(const s of [-1,1])pivot([s*14.76,0,1.65],-s*pi/2,()=>house(18.17,4.1,5.54))
+      for(let i=0;i<16;i++)tree(between(-28,28),between(-50,-42),between(6,12))
       for(let j=0;j<8;j++){
         const x=-6.8+j*1.52
         box(j%2?c.bag:c.pine,[x,.034,-2.31],[1.26,.063,2.18])
@@ -83,7 +92,7 @@ function decoration(scene,place){
       for(let i=0;i<4;i++)box(c.linen,[5.24,.95+i*.08,4.16],[.28,.067,.46])
     }
   })
-  if(!interior)scene.fog=new T.FogExp2(0x9fa6a8,place==='market'?.049:.034)
+  if(!interior)scene.fog=new T.FogExp2(0x9fa6a8,place==='college'?.015:place==='market'?.026:.034)
 }
 export function courtyard(scene){
   const hinges=[-1,1].map(s=>{

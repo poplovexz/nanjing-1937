@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {laneZ} from './districts.js'
 import {city} from './terrain.js'
 import {incidentConfig} from './incidents.js'
 import {randomSeries} from '../film/score.js'
@@ -37,7 +38,7 @@ export function passBy(time,include){
     const phase=p.id*2.1+time
     const x=T.MathUtils.euclideanModulo(p.x0+p.speed*time*p.sign+flow.span/2,flow.span)-flow.span/2
     if(Math.abs(x)>city.walls[1]+2)continue
-    include({...p,x,z:p.z+Math.sin(phase*.59)*.081,clock:time,strideTime:time*p.speed,
+    include({...p,x,z:laneZ(x,p.z)+Math.sin(phase*.59)*.081,clock:time,strideTime:time*p.speed,
       look:p.look+.3*Math.sin(phase*.78)})
   }
 }

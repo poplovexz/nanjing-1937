@@ -26,6 +26,8 @@ const errors=[]
 page.on('pageerror',e=>errors.push(e.message))
 try{
  await page.waitForFunction(()=>window.sideViews)
+ const hits=await page.evaluate(()=>window.check())
+ assert.deepEqual(hits,[],'Blocked position on guided route')
  const views=await page.evaluate(()=>window.sideViews())
  const blocked=views.filter(v=>v.blocked)
  console.log(views.length,'street viewpoints, obstructed',blocked)

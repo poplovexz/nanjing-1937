@@ -65,8 +65,8 @@ export async function finishes(){
 }
 export function signMaker(){
   const cache=new Map()
-  return (kit,text,pos,w,h,vertical=true,light=false)=>{
-    const key=[text,vertical,light].join()
+  return (kit,text,pos,w,h,vertical=true,light=false,finish)=>{
+    const key=[text,vertical,light,finish].join()
     if(!cache.has(key)){
       const map=document.createElement('canvas')
       const size=128
@@ -83,6 +83,23 @@ export function signMaker(){
       c.textBaseline='middle'
       c.textAlign='center'
       Array.from(text).forEach((ch,i)=>c.fillText(ch,vertical?size/2:size*(text.length-i-.5),vertical?size*(i+.5):size/2))
+      if(finish==='wall'){
+        // Painted directly on plaster. Mix a mottled base with patches of
+        // worn lettering instead of putting pristine shop signs on the bank.
+        const coating=light?'#877967':'#77685c'
+        c.fillStyle=coating
+        c.globalAlpha=.25
+        c.fillRect(0,0,map.width,map.height)
+        for(let i=0;i<map.width*14;i++){
+          c.globalAlpha=kit.between(.08,.42)
+          c.fillRect(kit.random()*map.width,kit.random()*map.height,kit.between(.6,4.4),kit.between(.6,2.6))
+        }
+        for(let y=0;y<map.height;y+=12){
+          c.globalAlpha=.24
+          c.fillStyle='#332d28'
+          c.fillRect(0,y,map.width,1)
+        }
+      }
       const tex=new T.CanvasTexture(map)
       tex.colorSpace=T.SRGBColorSpace
       tex.anisotropy=8

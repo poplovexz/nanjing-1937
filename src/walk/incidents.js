@@ -1,3 +1,4 @@
+import {inTemple,onCampus} from './districts.js'
 import {city} from './terrain.js'
 
 // Local set coordinates in the compressed street plan. These are not case locations.
@@ -46,7 +47,22 @@ const lanes=[
   [-61,66,'roundup'],[61,46,'attack'],[-61,35,'raid'],[61,17,'rob'],
   [-61,5,'attack'],[61,-6,'roundup'],[-61,-28,'search'],[61,-34,'raid']
 ]
-export const scenes=[...boulevard,...lanes].map(([x,z,kind,at,side],i)=>{
+// Keep generic vignettes on residential streets, outside both historic sites.
+const outerLanes=new Map()
+const relocated=lanes.map(([x,z,kind])=>{
+  const viewerZ=z+incidentConfig.viewDistance
+  if(!inTemple(x,z)&&!onCampus(x,z)&&!inTemple(x,viewerZ)&&!onCampus(x,viewerZ))return [x,z,kind]
+  const side=Math.sign(x)
+  const i=outerLanes.get(side)??0
+  outerLanes.set(side,i+1)
+  const [lo,hi]=city.grids[i%city.grids.length]
+  const centre=(lo+hi)*.5
+  const offset=i>=city.grids.length?-city.blockWidth:0
+  const front=['arson','sack'].includes(kind)
+  const axis=city.columns.at(-1)+city.depth*.5+3
+  return [side*axis,centre+offset,kind,undefined,front?-side:side]
+})
+export const scenes=[...boulevard,...relocated].map(([x,z,kind,at,side],i)=>{
   const [title,stage,intro,extra]=captions[kind]
   const main=at!==undefined
   const sign=side??(['arson','sack'].includes(kind)?Math.sign(x):x<0?1:-1)
@@ -60,6 +76,7 @@ const {streetRange,distance,voiceRange,crossRange,crossStreets,duration}=inciden
 const gap=(s,p)=>Math.hypot(s.x-p.x,s.z-p.z)
 export function sideStreet(x,z,current){
   const p={x,z}
+  if(inTemple(x,z)||onCampus(x,z))return
   if(current&&gap(current,p)<voiceRange+1)return current
   if(Math.abs(x)<city.streetWidth*.8)return
   return scenes.filter(s=>!s.main&&gap(s,p)<voiceRange&&Math.abs(x-s.x)<streetRange)

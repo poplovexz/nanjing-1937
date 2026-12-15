@@ -1,6 +1,7 @@
 import './style.css'
 import {createElement,Map,BookOpen,Camera,Maximize,CircleHelp,EyeOff,Footprints,Navigation2,Mouse,Volume2,VolumeX,
   SlidersHorizontal,Play,Pause,SkipBack,SkipForward,Route,X,Layers3,PersonStanding,RotateCcw} from 'lucide'
+import {inTemple,onCampus} from './districts.js'
 import {viewpoints,placeEye} from './viewpoints.js'
 import {createCity} from './world.js'
 import {indexLabel} from '../config.js'
@@ -62,11 +63,13 @@ function update(){
   }
   if(manual||town.above){
     const {x,z,yaw}=town.pos
+    const selected=viewpoints[viewIndex]
+    const here=inTemple(x,z)?'夫子庙 · 秦淮河':onCampus(x,z)?'金陵女子文理学院':''
     const goal=nearby?storyAt(t):waiting&&next?next:stop
     const target=goal.id==='river'&&z>city.gate?[0,city.gate]:goal.point
     const bearing=Math.atan2(target[0]-x,z-target[1])
     $('#direction svg').style.transform='rotate('+(bearing-(town.above?-.21:yaw))+'rad)'
-    put('#direction span',(town.above?'街区示意 · ':waiting?'走向':'')+goal.title)
+    put('#direction span',selected?.landmark&&here?selected.title:here||(town.above?'街区示意 · ':waiting?'走向':'')+goal.title)
   }
   if(previous!==stop){
     put('#number',nearby?(nearby.main?'街头':'支巷'):indexLabel(n)+' / '+stops.length)
@@ -76,10 +79,11 @@ function update(){
     previous=stop
     priorLine=undefined
   }
-  const key=String(line?.time)+ui
+  const templeView=stop.id==='street'&&inTemple(town.pos.x,town.pos.z)
+  const key=String(line?.time)+ui+templeView
   if(priorLine!==key){
     const intro=!started&&t===0
-    put('#name',intro?'走过沦陷的南京城':t===duration&&!nearby?'悼念遇难同胞':stop.title)
+    put('#name',intro?'走过沦陷的南京城':t===duration&&!nearby?'悼念遇难同胞':templeView?'城南街市 · 夫子庙':stop.title)
     put('#role',line&&started?line.role:'')
     put('#words',intro?'城南街市，日军正在拦截逃难的市民。沿街前行，或自行走入两旁的支巷。':nearby?(line?.words??nearby.stage):t===duration?
       '这段行程到此结束。可打开步行地图回看，或查阅遇难者收殓记录。':started&&line?line.words:waiting&&next?'沿箭头走向'+next.title+'，或点击“回到路线”继续。':stop.stage)
@@ -196,7 +200,7 @@ function onMove(dt){
     }
   }
   if(nearby)return
-  const dest=onFoot(p.x,p.z)
+  const dest=onCampus(p.x,p.z)?stops.find(s=>s.id==='college'):inTemple(p.x,p.z)?stops[0]:onFoot(p.x,p.z)
   if(dest&&dest!==before&&dest!==storyAt(t)&&dest.start>t){
     t=dest.start
     waiting=false;idle=false

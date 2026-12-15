@@ -1,3 +1,4 @@
+import {campus,suiyuan} from '../landmarks/suiyuan.js'
 import * as T from 'three'
 import {beds,layout} from '../bedding.js'
 import {makeModel} from '../models.js'
@@ -34,23 +35,16 @@ function home(k,barrier){
   for(const p of [1,2])k.beam(c.wood,[-2.59,.222,2.42+p*.21],[-2.27,.228,2.46+p*.21],.019)
 }
 function school(k,barrier){
-  const {box,ball,panel}=k
-  panel('brick',[0,3.16,-4.104],[17.39,6.34,.082])
-  for(let n=-4;n<=4;n++){
-    const x=n*1.88
-    for(const y of [1.6,4.81])k.windowGrid(x,y,-4.03,1.4,2.12,4,5)
-    if(n%2===0)box(c.rail,[x,.98,-3.51],[.162,1.96,.166])
-  }
-  box(c.wood,[0,2.97,-3.88],[17.48,.152,1.27])
-  k.sign('金陵女子文理學院',[0,3.12,-3.11],5.84,.74,false,true)
+  const {box,ball}=k
+  campus(k,barrier)
   for(let j=0;j<8;j++){
     const x=-6.8+j*1.52
     box(j%2?c.bag:c.pine,[x,.034,-2.31],[1.26,.063,2.18])
     ball(c.linen,[x,.17,-3.09],[.39,.123,.22])
   }
-  barrier(0,-6.84,17.37,5.52)
-  barrier(9.43,3,.12,12.33)
-  barrier(4.5,3,.963,4.31)
+  const {fence,table}=suiyuan
+  barrier(fence.x,fence.z,.12,fence.length)
+  barrier(table.x,table.z,table.width,table.length)
 }
 function hospital(k,barrier,group){
   const {box,panel}=k
@@ -147,7 +141,10 @@ export function venues(scene,blocks,solid){
     }
     const kit=blocks.kit(s.start)
     decorations[id](kit,barrier,group,blocks.library)
-    blocks.store(kit,s.title,group)
+    const detailed=blocks.store(kit,s.title,group)
+    if(id==='college')detailed.traverse(m=>{
+      if(m.isInstancedMesh&&m.geometry.hasAttribute('color')&&!blocks.library[m.name])weather(m.material)
+    })
   }
   return t=>ticks.forEach(([key,step])=>step(local(key,t)))
 }

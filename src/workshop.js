@@ -30,7 +30,7 @@ export function workshop(seed){
   const random=()=>T.MathUtils.seededRandom(seed=seed*16807%2147483647)
   const between=(a,b)=>a+(b-a)*random()
   const pick=items=>items[Math.floor(random()*items.length)]
-  const bins=new Map()
+  const bins=new Map(),custom=new Map()
   let local = new T.Matrix4()
   const quaternion = r=>r.isQuaternion?r:new T.Quaternion().setFromEuler(new T.Euler(...r))
   const matrix=(p,r=[0,0,0],s=unit)=>new T.Matrix4().compose(vector(p),quaternion(r),s)
@@ -56,7 +56,7 @@ export function workshop(seed){
     const root=new T.Group()
     root.name=name
     for(const [type,parts] of bins){
-      const geo=(shape[type]??shape.block)()
+      const geo=custom.get(type)??(shape[type]??shape.block)()
       const material=materials[type]??new T.MeshStandardMaterial({roughness:.91,vertexColors:geo.hasAttribute('color')})
       const mesh=new T.InstancedMesh(geo,material,parts.length)
       mesh.name=type
@@ -67,6 +67,10 @@ export function workshop(seed){
     }
     return root
   }
+  function geometry(type,create){
+    if(!custom.has(type))custom.set(type,create())
+    return type
+  }
   const draw=type=>(...args)=>add(type,...args)
-  return {pivot,add,beam,box:draw('block'),ball:draw('round'),stone:draw('rough'),random,between,pick,finish}
+  return {pivot,geometry,add,beam,box:draw('block'),ball:draw('round'),stone:draw('rough'),random,between,pick,finish}
 }

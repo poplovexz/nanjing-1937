@@ -1,25 +1,35 @@
+import {campus} from './landmarks/suiyuan.js'
+import {temple,qinhuai} from './landmarks/qinhuai.js'
 import {beds,layout,linen} from './bedding.js'
 import {workshop,ink as c,pi} from './workshop.js'
 import {furnish} from './parts.js'
 
 const recipes={
-  street:{build:street, size:[19,24], yaw:.39},
+  street:{build:street,size:[36,50],lot:[19,24],offset:12,yaw:.39},
   home:{build:home,size:[13,12], yaw:-.49},
   river:{build:river,size:[25,19], yaw:.45},
-  college:{build:college,size:[25,20], yaw:-.54},
+  college:{build:college,size:[42,54],offset:13,yaw:-.54},
   hospital:{build:hospital,size:[12,18], yaw:-.58},
   burial:{build:burial,size:[23,17], yaw:.39}
 }
 export function makeModel(chapter,live=false,walk=false){
-  const {build,size,yaw}=recipes[chapter.id]
+  const {build,size,lot=size,offset=0,yaw}=recipes[chapter.id]
   const [width,depth]=size
   const kit=workshop(chapter.id.split('').reduce((seed,s)=>seed*31+s.charCodeAt(0),1))
   const parts=furnish(kit)
-  for(const [color,top,bottom,edge] of [[c.ground,0,-.29,.01],[c.trim,-.29,-.348,.045],[c.base,-.348,-.82,.076]]){
+  if(!live||!offset)for(const [color,top,bottom,edge] of [[c.ground,0,-.29,.01],[c.trim,-.29,-.348,.045],[c.base,-.348,-.82,.076]]){
     kit.box(color,[0,(top+bottom)/2,0],[width+edge,bottom-top,depth+edge])
   }
   if(live)parts.person=()=>{}
-  build({...kit,...parts,width,depth,live,walk})
+  kit.pivot([0,0,live?0:offset],0,()=>{
+    const k={...kit,...parts,width:lot[0],depth:lot[1],live,walk}
+    if(chapter.id==='college'&&!walk)campus(k)
+    if(chapter.id==='street'&&!live){
+      const end=-16
+      kit.pivot([-qinhuai.axis,0,end-qinhuai.arch],0,()=>temple(k,undefined,false))
+    }
+    build(k)
+  })
   return {model:kit.finish(chapter.title+' · 推测性空间模型'),size,yaw}
 }
 
@@ -140,9 +150,8 @@ function river({width,depth,box,stone,person,beam,tree,house,between,pivot}){
   }
 }
 
-function college({live,house,pivot,person,box,beam,tree,add,ball,between}){
-  pivot([0,0,-6.84],0,()=>house(17.31,5.45,6.36))
-  for(const x of [-10.65,10.6])tree(x,-5,7)
+function college({live,person,box,beam,add,ball,between}){
+  box(c.ground,[0,-.096,2.6],[19.3,.19,15.3])
   for(let i=0;i<110;i++)beam(c.pine,[9.43,0,-3+i*.112],[9.43,between(1.6,1.9),-3+i*.112],.045)
   for(const y of [.34,1.28])box(c.wood,[9.4,y,3],[.094,.092,12.53])
   for(const x of [3.75,8.38])for(const z of [.69,5.36])beam(c.rail,[x,0,z],[x,3.35,z],.079)

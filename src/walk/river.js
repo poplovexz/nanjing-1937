@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {qinhuai as q} from '../landmarks/qinhuai.js'
+import {riverLayer} from './districts.js'
 import {city,heightAt} from './terrain.js'
 import {atmosphericMaterial,sky,cloudNoise} from '../film/air.js'
 const seaLevel=heightAt(0,city.quay[1])-.14
@@ -85,6 +87,7 @@ export function waterside(scene,blocks){
       .replace('atan(ray.x,ray.z)*6.','ray.x*6. + ray.z*3.5')
   }
   dome.layers.enable(reflectionLayer)
+  dome.layers.enable(riverLayer)
   scene.add(dome)
   const land=blocks.kit(4203)
   for(let i=0;i<=city.edge-z;i++){
@@ -135,22 +138,30 @@ export function waterside(scene,blocks){
   const capture=new T.WebGLRenderTarget(768,432,{type:T.HalfFloatType})
   const mirrored=new T.PerspectiveCamera()
   const reflection={value:new T.Matrix4()}
+  const surface=bank=>new T.ShaderMaterial({vertexShader:waterVertex,fragmentShader:waterFrag,
+    uniforms:{mirror:{value:capture.texture},clock,reflection,bank:{value:bank}}})
   const sea=new T.Mesh(new T.PlaneGeometry(400,205,260,144),
-    new T.ShaderMaterial({vertexShader:waterVertex,fragmentShader:waterFrag,
-      uniforms:{mirror:{value:capture.texture},clock,reflection,bank:{value:z-.43}}}))
+    surface(z-.43))
   sea.rotation.x=-Math.PI/2
   sea.position.set(0,seaLevel,z-.395-102.5)
   scene.add(sea)
+  // The canal and the Yangtze are separate water planes. Reuse the
+  // reflection buffer when only one is visible at street level.
+  const canal=new T.Mesh(new T.PlaneGeometry(q.east-q.west,q.opposite-q.bank,74,38),surface(q.bank))
+  canal.rotation.x=-Math.PI/2
+  canal.position.set((q.east+q.west)/2,q.water,(q.bank+q.opposite)/2)
+  scene.add(canal)
   const direction=new T.Vector3()
   return (t,camera,renderer,above)=>{
     clock.value=t
     dome.position.copy(camera.position)
     boats.forEach((b,i)=>{b.position.y=seaLevel+.052*Math.sin(t*1.62+i);b.rotation.z=.019*Math.sin(t*1.11+i);b.rotation.x=.043*Math.cos(t*1.53+i)})
-    sea.visible=above||camera.position.z-z<116
-    if(!sea.visible)return
+    const south=camera.position.z>(q.bank+z)/2+25
+    sea.visible=above||!south
+    canal.visible=above||south
     mirrored.copy(camera)
-    mirrored.layers.set(reflectionLayer)
-    mirrored.position.y=2*seaLevel-camera.position.y
+    mirrored.layers.set(south?riverLayer:reflectionLayer)
+    mirrored.position.y=2*(south?q.water:seaLevel)-camera.position.y
     camera.getWorldDirection(direction)
     direction.y*=-1
     mirrored.lookAt(direction.add(mirrored.position))

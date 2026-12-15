@@ -86,8 +86,12 @@ h3{font:600 18px var(--serif);color:var(--pale);margin:21px 0 6px}
 #details article{padding:14px 0;border-top:1px solid var(--line);line-height:1.7}
 article small{display:block;color:#b7ad9c;margin-bottom:6px}
 #details article p{margin:6px 0}
+#views button{white-space:normal}
 #details .grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px}
 #details canvas{width:100%;align-self:center}
+.landmarkViews{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.landmarkViews button{flex:1;border:1px solid #99754d;background:#3a2d22;color:#ffdcaf;font-size:14px}
+.landmarkViews button:hover,.landmarkViews button:focus-visible{background:#71392b}
 .alleys{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:7px}
 .alleys button{border:1px solid var(--line);font-size:14px;padding:6px;background:#302d27}
 .alleys button:hover,.alleys button:focus-visible{background:#783c2f}
