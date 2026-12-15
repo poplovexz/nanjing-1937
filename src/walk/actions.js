@@ -1,5 +1,7 @@
 import {ramp,mix} from '../film/score.js'
 import {incidentConfig as c} from './incidents.js'
+import {response} from '../film/echo.js'
+import {streetBeats} from './beats.js'
 const pi=Math.PI,half=pi/2
 const step=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)))
 const moving=(t,a,b)=>ramp(a,a+.31,t)*ramp(b,b-.34,t)
@@ -10,21 +12,21 @@ const soldier=(...args)=>({...person(...args),military:true})
 export function raid(t,sign){
   const list=[]
   for(const i of [0,1]){
-    const d=i*c.secondDelay,hit=c.raidTime+d,u=t-d
+    const d=i*c.secondDelay,hit=streetBeats.raid[i],u=t-d
     const approach=step(u,0,1.93),catchUp=step(u,0,1.74)
-    const turn=ramp(1.33,2.15,u),surge=beat(u,2.18,3.31)
-    const recoil=ramp(2.55,3.13,u),fall=ramp(2.86,3.92,u)
+    const turn=ramp(1.33,2.15,u)
+    const recoil=ramp(hit+.06,hit+.51,t),fall=ramp(hit+.19,hit+1.26,t)
     const x=sign*(.4+i*.51),z=.16-i*2.18
     const side=i?sign:-sign
     const apart=step(u,4.21,10.2)
     list.push(person(56+i,x+side*(.37*(1-approach)-.46*recoil),z-1.96*(1-approach)+.16*fall,
       side*turn*half,{walk:moving(u,0,1.93),plead:beat(u,1.31,2.71),shield:beat(u,2.42,3.47),
-        flinch:beat(u,2.42,3.36),kneel:.71*beat(u,2.71,3.89),fall,direction:side,
+        flinch:beat(t,hit,hit+.61),kneel:.71*beat(u,2.71,3.89),fall,direction:side,
         look:side*.41*beat(u,.8,2),winter:true}))
-    list.push(soldier(i+4,x+side*(.73+1.46*(1-catchUp)-.105*surge+.29*apart),
+    list.push(soldier(i+4,x+side*(1.23+1.04*(1-catchUp)+.29*apart),
       z+.41*(1-catchUp)-6.25*apart,-side*half*(1+ramp(3.59,4.53,u)),
-      {walk:moving(u,.01,1.74)+moving(u,4.21,10.2),hold:moving(u,1.53,2.46),
-        lunge:surge,bend:.244*surge,look:side*.38*beat(t,hit+.44,hit+1.64)}))
+      {walk:moving(u,.01,1.74)+moving(u,4.21,10.2),beat:response(t,[hit]),
+        look:side*.38*beat(t,hit+.44,hit+1.64)}))
   }
   const run=step(t,2.45,4.73),back=step(t,5.71,9.21)
   const crouch=ramp(9.2,10.53,t)
@@ -49,7 +51,7 @@ export function rob(t,sign){
     person(41,sign*(.33+.56*drop),.17+.25*drop,-sign*half*(1+.37*turn),
       {parcel:t<2.45,hold:beat(t,1.97,2.78),flinch:push,kneel:drop,plead:reach,bend:.34*drop}),
     soldier(5,-sign*(.37+1.55*(1-near)-.24*push),.17-leave*9.63,sign*half*(1+turn),
-      {walk:moving(t,.04,1.87)+moving(t,3.75,12.74),parcel:t>=2.45,hold:beat(t,1.54,2.61),bend:.18*push}),
+      {walk:moving(t,.04,1.87)+moving(t,3.75,12.74),stowed:true,parcel:t>=2.45,hold:beat(t,1.54,2.61),bend:.18*push}),
     soldier(9,sign*(.36-1.02*taken),-1.47+1.04*near-leave*8.51,-sign*(1.21*taken+1.93*turn),
       {walk:moving(t,.16,1.98)+moving(t,3.75,12.74),lunge:push,wave:beat(t,1.63,3.17)}),
     person(63,sign*(1.45-.47*turn),1.93-.68*near,sign*(-2.76+.22*turn),{
@@ -70,7 +72,7 @@ export function arson(t,sign){
   const turn=ramp(b+.03,b+1.04,t)
   const list=[
     soldier(7,sign*(-.97+1.99*entry-1.68*retreat),-.14+.11*entry-5.66*retreat,sign*(1.34+2.01*turn),{
-      bend:.52*beat(t,a-.44,b+.46),reach:beat(t,a-.43,b+.39),hold:.76*ramp(b+.24,b,t),walk:moving(t,.09,a)+moving(t,b+.57,b+6.35)}),
+      stowed:true,bend:.52*beat(t,a-.44,b+.46),reach:beat(t,a-.43,b+.39),hold:.76*ramp(b+.24,b,t),walk:moving(t,.09,a)+moving(t,b+.57,b+6.35)}),
     soldier(6,-sign*.72,1.53+step(t,.27,1.5)-6.1*step(t,5.21,10.57),sign*(.59+2.17*ramp(4.39,5.51,t)),
       {walk:moving(t,.27,1.5)+moving(t,5.21,10.57),wave:beat(t,.8,3.6),reach:beat(t,1.43,2.29)})]
   for(const i of [0,1,2]){

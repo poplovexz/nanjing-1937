@@ -6,7 +6,7 @@ const leather={heel:0x201914,body:0x39291e,sole:0x28201b,lace:0x745c40,wrap:0x64
 const linen={dye:0x927454,twine:0xcfb387,fold:0x5a412f}
 const palm={nail:0xc8957b,tip:0xb77d5c}
 const fingers=[.057,.071,.075,.068]
-export function hand(side,curled){
+export function hand(side,curled,wide=false){
   const {add,close}=atelier()
   const joint=(a,b,r1,r2)=>{
     const v=b.clone().sub(a)
@@ -26,7 +26,7 @@ export function hand(side,curled){
     const curl=(curled?1.5:.54)+.12*(2-i)
     for(const [n,ratio] of [.46,.3,.24].entries()){
       const angle=([.27,1.27,1.97][n])*curl
-      const b=a.clone().addScaledVector(new T.Vector3(-side*Math.sin(angle),-Math.cos(angle),z*1.1),length*ratio)
+      const b=a.clone().addScaledVector(new T.Vector3(-side*Math.sin(angle),-Math.cos(angle),z*1.1),length*ratio*(wide?1.22:1))
       joint(a,b,r*(1.1-n*.09),r*(1.01-n*.09))
       if(n===2){
         const nail=a.lerp(b,.62)
@@ -38,9 +38,9 @@ export function hand(side,curled){
     }
   }
   const a=new T.Vector3(-side*.019,-.037,.03)
-  const b=new T.Vector3(-side*.035,-.063,.051)
+  const b=wide?new T.Vector3(-side*.061,-.047,.044):new T.Vector3(-side*.035,-.063,.051)
   joint(a,b,.016,.013)
-  joint(b,new T.Vector3(-side*(curled?.043:.04),-.091,curled?.03:.054),.0125,.0098)
+  joint(b,wide?new T.Vector3(-side*.068,-.084,.03):new T.Vector3(-side*(curled?.043:.04),-.091,curled?.03:.054),.0125,.0098)
   return close()
 }
 

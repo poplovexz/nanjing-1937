@@ -1,3 +1,4 @@
+import {eventAir} from './beats.js'
 import {pathFor} from '../config.js'
 import tracks from './side.json' with {type:'json'}
 import timing from './timing.json' with {type:'json'}
@@ -21,7 +22,10 @@ export function pocketMix(bus,onError){
     for(const player of Object.values(layers))player.pause()
   }
   function play({kind},time){
-    if(last!==kind)layers.voice.src=pathFor('walk/'+kind+'-voice.mp3')
+    if(last!==kind){
+      layers.voice.src=pathFor('walk/'+kind+'-voice.mp3')
+      if(eventAir(last)!==eventAir(kind))layers.air.src=pathFor('walk/'+eventAir(kind))
+    }
     last=kind
     const id=++token
     for(const player of Object.values(layers)){
@@ -42,6 +46,8 @@ export function pocketMix(bus,onError){
   const time=fallback=>layers.voice.paused?fallback:layers.voice.currentTime
   function ambient(at){
     const sound=layers.air
+    if(eventAir(last)!==eventAir())sound.src=pathFor('walk/'+eventAir())
+    last=undefined
     sound.currentTime=sound.duration?at%sound.duration:0
     sound.play().catch(()=>{})
   }

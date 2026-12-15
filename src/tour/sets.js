@@ -6,7 +6,7 @@ import {weather} from '../film/surface.js'
 import {atmosphere} from '../film/air.js'
 import {config,ramp,randomSeries} from '../film/score.js'
 import {homeDoor,transfer,procession} from './actors.js'
-import {costumes} from '../film/costume.js'
+import {patients} from './patients.js'
 
 export function part(scene,name,build){
   const kit=workshop(config.seed)
@@ -120,24 +120,18 @@ export function wrapped(scene){
   }
 }
 export function ward(scene){
-  const board=part(scene,'送医门板',({box,ball})=>{
+  const board=part(scene,'送医门板',({box})=>{
     box(c.wood,[0,0,0],[.8,.063,2.16])
     for(const s of [-1,1])box(c.rail,[s*.384,.046,0],[.04,.075,2.22])
-    ball(c.paper,[0,.08,.751],[.3,.086,.25])
-    ball(0x837865,[0,.195,-.177],[.386,.21,.866])
-    ball(c.linen,[0,.209,.38],[.344,.145,.223])
+    for(const d of [-1,1])box(c.rail,[0,-.045,d*.686],[.794,.036,.096])
   })
-  const head=new T.Mesh(costumes(true).woman,new T.MeshLambertMaterial({vertexColors:true}))
-  head.position.set(0,.212,.669)
-  head.rotation.x=-pi/2
-  head.castShadow=true
-  board.add(head)
+  const update=patients(scene,board)
   const stand=part(scene,'临时床架',({box})=>{
     for(const s of [-1,1])for(const d of [-1,1])box(c.iron,[s*.314,.337,.78*d],[.043,.65,.043])
     box(c.iron,[0,.644,0],[.711,.059,1.77])
   })
   stand.position.z=transfer(Infinity).z
-  return t=>{const {y,z}=transfer(t);board.position.set(0,y,z)}
+  return t=>{const {y,z}=transfer(t);board.position.set(0,y,z);update(t)}
 }
 
 function smoke(scene,site){
@@ -205,6 +199,6 @@ export function locationSet(site,moment,options){
   const effects={market:()=>smoke(scene,place),college:()=>smoke(scene,place),home:()=>courtyard(scene),
     hospital:()=>ward(scene),burial:()=>wrapped(scene)}
   const effect=effects[place]()
-  scene.traverse(m=>{if(m.isInstancedMesh)weather(m.material)})
+  scene.traverse(m=>{if(m.isInstancedMesh&&!m.geometry.hasAttribute('expression'))weather(m.material)})
   return {scene,update(t,clock=t){air(t,clock);effect(t,clock)}}
 }

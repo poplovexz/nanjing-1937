@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {bedParts} from './bedding.js'
+import {saplings} from './winter.js'
 
 // Timber, plaster, lane surfaces, fabrics and weathered tile for the spatial studies.
 export const ink = {
@@ -13,6 +15,7 @@ export const pi=Math.PI
 const up = new T.Vector3(0,1,0)
 const unit = new T.Vector3(1,1,1)
 const shape = {
+  ...saplings,...bedParts,
   block:()=>new T.BoxGeometry(),
   round:()=>new T.SphereGeometry(1,10,7),
   rough:()=>new T.DodecahedronGeometry(1),
@@ -54,7 +57,7 @@ export function workshop(seed){
     root.name=name
     for(const [type,parts] of bins){
       const geo=(shape[type]??shape.block)()
-      const material=materials[type]??new T.MeshStandardMaterial({roughness:.91})
+      const material=materials[type]??new T.MeshStandardMaterial({roughness:.91,vertexColors:geo.hasAttribute('color')})
       const mesh=new T.InstancedMesh(geo,material,parts.length)
       mesh.name=type
       parts.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m); mesh.setColorAt(i,c)})

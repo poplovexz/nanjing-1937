@@ -1,3 +1,4 @@
+import {winterTree} from './winter.js'
 import {ink as c,pi} from './workshop.js'
 
 export function furnish(w){
@@ -47,32 +48,32 @@ export function furnish(w){
       }
     },scale)
   }
-  function tree(x,z,h){
-    const trunk=[x,h*.41,z]
-    beam(c.rail,[x,0,z],trunk,h*.028)
-    function twig(a,b,r,n){
-      beam(c.rail,a,b,r)
-      if(n) for(const sign of [-1,1]){
-        const reach=n*.092*h
-        twig(b,[b[0]+sign*between(.15,.87)*reach,b[1]+between(.27,.85)*reach,b[2]+between(-.64,.64)*reach],r*.62,n-1)
-      }
-    }
-    for(let i=0;i<5;i++) twig(trunk,[x+between(-1,1),h*between(.56,.78),z+between(-1,1)],h*.012,2)
-  }
+  const tree=(x,z,h)=>winterTree(w,x,z,h)
   function cart(x,z,yaw,load){
     pivot([x,0,z],yaw,()=>{
-      box(c.wood,[0,.61,0],[1.32,.115,1.7])
+      for(let i=-3;i<=3;i++)box(i%2?c.wood:c.pine,[i*.178,.61,0],[.174,.079,1.716])
+      for(const a of [-.691,0,.691])box(c.rail,[0,.553,a],[1.35,.065,.099])
       for(const s of [-1,1]){
-        box(c.pine,[.61*s,.775,0],[.11,.31,1.7])
+        for(const i of [0,1])box(i?c.pine:c.wood,[.606*s,.724+i*.152,0],[.062,.139,1.718])
+        for(const z of [-.772,-.347,.347,.772]){
+          box(c.rail,[s*.657,.769,z],[.047,.425,.057])
+          for(const y of [.612,.736,.882])ball(c.iron,[s*.683,y,z],[.01,.013,.013])
+        }
         beam(c.wood,[s*.49,.57,-.82],[s*.4,.14,2.48],.071,true)
-        const dx=.76*s
-        add('ring',c.rail,[dx,.55,0],[.53,.53,.53],[0,pi/2,0])
-        for(let j=0;j<9;j++){
-          const a=j*pi*2/9
-          beam(c.rail,[dx,.55,0],[dx,.55+.53*Math.sin(a),.53*Math.cos(a)],.025)
+        beam(c.pine,[s*.4,.14,2.48],[s*.4,.127,2.8],.032)
+        for(let i=0;i<6;i++)add('rod',c.bag,[s*.4,.137-i*.002,2.49+i*.027],[.037,.022,.037],[pi/2,0,0])
+        const dx=.763*s
+        for(const offset of [-.023,.023])add('ring',c.rail,[dx+offset,.55,0],[.498,.498,.498],[0,pi/2,0])
+        add('ring',c.iron,[dx,.55,0],[.518,.518,.518],[0,pi/2,0])
+        for(let j=0;j<14;j++){
+          const a=j*pi*2/14
+          beam(c.pine,[dx,.55,0],[dx,.55+.49*Math.sin(a),.49*Math.cos(a)],.019)
+        }
+        for(const [offset,r,thickness,dye] of [[0,.099,.212,c.wood],[.084,.106,.03,c.iron],[.113,.071,.031,c.rail],[.135,.032,.025,c.iron]]){
+          add('rod',dye,[dx+s*offset,.55,0],[r,thickness,r],[0,0,pi/2])
         }
       }
-      beam(c.iron,[-.89,.55,0],[.89,.55,0],.088)
+      beam(c.iron,[-.89,.55,0],[.89,.55,0],.065)
       if(load) for(let i=0;i<5;i++){
         const offset=i>2?i-3.5:i-1
         beam(c.bag,[offset*.351,i>2?1.16:.85,-.81],[offset*.351,i>2?1.16:.85,.92],.175)

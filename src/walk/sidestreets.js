@@ -4,18 +4,21 @@ const step=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)))
 const moving=(t,a,b)=>ramp(a,a+.48,t)*ramp(b,b-.48,t)
 const pulse=(t,a,b)=>Math.sin(ramp(a,b,t)*pi)
 import {raid,rob,arson,sack,roundup} from './actions.js'
+import {response} from '../film/echo.js'
+import {streetBeats} from './beats.js'
 import {scenes} from './incidents.js'
 function attack(t,sign){
   const people=[]
   for(let i=0;i<3;i++){
     const arrival=step(t,.2,3.78)
     const back=i===2?step(t,4.3,11.4):0
-    const collapse=i===2?0:ramp(4.15+i*.79,5.13+i*1.11,t)
+    const moment=streetBeats.attack[i]
+    const collapse=moment===undefined?0:ramp(moment+.12,moment+1.1+i*.32,t)
     people.push({id:i+13,x:(i-1)*1.31,z:sign*(3.35+i*.49-3.57*arrival+7*back),
       yaw:(sign>0?pi:0)+pi*(i===2?ramp(3.78,4.81,t):0),walk:moving(t,0,3.88)+(i===2?moving(t,4.31,11.6):0),
-      fall:collapse,kneel:.41*pulse(t,3.8,5.69),shield:pulse(t,2.3,5.2),direction:i?1:-1})
-    people.push({id:i+4,x:(i-1)*1.53,z:sign*(-4.07+3.31*arrival+.21*i),
-      yaw:sign>0?0:pi,military:true,walk:moving(t,.26,3.92),reach:pulse(t,3.12+i*.15,5.15+i*.66),bend:.35*pulse(t,3.87,5.76)})
+      fall:collapse,flinch:moment===undefined?0:pulse(t,moment,moment+.64),kneel:.41*pulse(t,3.8,5.69),shield:pulse(t,2.3,5.2),direction:i?1:-1})
+    people.push({id:i+4,x:(i-1)*1.53,z:sign*(-4.37+2.71*arrival+.21*i),
+      yaw:sign>0?0:pi,military:true,walk:moving(t,.26,3.92),beat:moment===undefined?undefined:response(t,[moment])})
   }
   return people
 }

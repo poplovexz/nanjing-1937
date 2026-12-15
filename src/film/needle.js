@@ -30,8 +30,8 @@ function atelier(skin=false){
     const color=typeof paint==='function'?paint:()=>new T.Color(paint)
     for(let i=0;i<v.count;i++)col.push(...color(v.getX(i),v.getY(i),v.getZ(i)).toArray())
     g.setAttribute('color',new T.Float32BufferAttribute(col,3))
-    if(skin&&!g.getAttribute('portrait')){
-      g.setAttribute('portrait',new T.Float32BufferAttribute(new Float32Array(v.count*3),3))
+    if(skin)for(const attr of ['portrait','likeness']){
+      if(!g.hasAttribute(attr))g.setAttribute(attr,new T.Float32BufferAttribute(new Float32Array(v.count*3),3))
     }
     parts.push(g)
     return g

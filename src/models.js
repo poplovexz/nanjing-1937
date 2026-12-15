@@ -1,3 +1,4 @@
+import {beds,layout,linen} from './bedding.js'
 import {workshop,ink as c,pi} from './workshop.js'
 import {furnish} from './parts.js'
 
@@ -162,7 +163,7 @@ function college({live,house,pivot,person,box,beam,tree,add,ball,between}){
   }
 }
 
-function hospital({walk,box,beam,ball,windowGrid,pivot,person,add,depth}){
+function hospital({live,walk,box,beam,ball,windowGrid,pivot,person,add,depth}){
   if(!walk)box(c.wall,[0,2.21,-8.84],[12,4.42,.32])
   if(!walk)box(c.glass,[0,1.59,-8.62],[2.3,3.18,.15])
   for(let i=0;i<35;i++)box(i%2?c.pine:c.wood,[0,.012,-8.47+i*.495],[12,.024,.488])
@@ -174,19 +175,47 @@ function hospital({walk,box,beam,ball,windowGrid,pivot,person,add,depth}){
       for(let i=0;i<6;i++)windowGrid(i*3-7.5,2.57,.11,1.93,2.57,3,4)
     }
   })
-  for(const s of [-1,1])for(let i=0;i<6;i++){
-    const z=i*2.77-6.52
-    pivot([s*3.76,0,z],s*pi/2,()=>{
-      box(c.paper,[0,.64,0],[1.28,.22,2.46])
-      ball(c.paper,[0,.81,.82],[.51,.135,.357])
-      ball(i%2?c.linen:c.stone,[0,.844,-.28],[.69,.206,.98])
+  const {top,width,length}=layout
+  for(const {row:i,side:s,x,z,yaw} of beds){
+    pivot([x,0,z],yaw,()=>{
+      const frame=0xaaada4
+      box(frame,[0,top-.206,0],[width,.07,length])
+      box(c.paper,[0,top-.089,0],[width-.028,.178,length-.043])
       for(const side of [-1,1]){
-        for(let j=0;j<7;j++)beam(c.paper,[.2*j-.6,j%6?.64:0,side*1.2],[.2*j-.6,1.17,side*1.2],.026)
-        beam(c.paper,[-.63,1.18,side*1.2],[.63,1.18,side*1.2],.04)
+        const end=side*(length/2-.027),rise=side>0?1.23:1.035
+        const edge=side*(width/2-.025)
+        for(const y of [top-.029,top-.136])beam(c.linen,[edge,y,-1.195],[edge,y,1.195],.011)
+        for(let j=-4;j<=4;j++){
+          const u=j*.15,post=Math.abs(j)===4
+          beam(frame,[u,post?.042:top-.12,end],[u,rise,end],post?.025:.014)
+          if(post){
+            ball(frame,[u,rise+.019,end],[.035,.035,.035])
+            ball(c.iron,[u,.045,end],[.044,.044,.044])
+          }
+        }
+        for(const y of [rise,top-.11])beam(frame,[-.6,y,end],[.6,y,end],.024)
+      }
+      if(!live){
+        add('pillow',c.paper,[0,top,0],[1,1,1])
+        add('quilt',i%2?c.linen:c.stone,[0,top,0],[1,1,1])
+        ball(c.hair,[0,top+.169,linen.bed.head],[.091,.094,.131])
+        ball(c.skin,[0,top+.198,linen.bed.head-.014],[.083,.089,.104])
+        ball(c.skin,[0,top+.278,linen.bed.head-.016],[.019,.025,.028])
+        ball(c.linen,[0,top+.103,.392],[.236,.116,.221])
+        for(const d of [-1,1]){
+          beam(c.linen,[d*.144,top+.126,.465],[d*.257,top+.116,.221],.065)
+          beam(c.linen,[d*.257,top+.116,.221],[d*.127,top+.29,.151],.059)
+          ball(c.skin,[d*.099,top+.299,.143],[.068,.032,.043])
+        }
       }
     })
     if(i%2===(s>0?0:1))person(s*3.28,z+.98,pi,'nurse')
-    add('rod',c.wood,[s*2.14,.264,z],[.257,.528,.257])
+    const stand=s*2.145
+    add('rod',c.wood,[stand,.486,z],[.235,.052,.235])
+    for(const d of [-1,1])for(const n of [-1,1])beam(c.rail,[stand+d*.16,.023,z+n*.16],[stand+d*.13,.475,z+n*.13],.021)
+    add('rod',c.paper,[stand,.573,z],[.073,.125,.073])
+    add('rod',c.iron,[stand,.641,z],[.075,.008,.075])
+    add('rod',c.paper,[stand,.645,z],[.067,.008,.067])
     if(s>0){
       beam(c.rail,[0,3.43,z],[0,4.46,z],.018)
       add('coat',c.paper,[0,3.38,z],[.33,.23,.33])

@@ -2,24 +2,6 @@ import * as T from 'three'
 import {randomSeries} from '../film/score.js'
 import {city} from './terrain.js'
 
-export function winterTree(k,x,z,h){
-  const {between,beam,pick}=k
-  const bark=pick([0x382f29,0x493f37,0x514138,0x52443a])
-  const extend=(origin,azimuth,rise,reach,thickness,count)=>{
-    const [x0,y0,z0]=origin
-    const axis=reach*Math.cos(rise)
-    const q=[x0+Math.cos(azimuth)*axis,y0+reach*Math.sin(rise),z0+Math.sin(azimuth)*axis]
-    beam(bark,origin,q,thickness)
-    if(!count)return
-    for(const sign of [-1,1]){
-      extend(q,azimuth+between(.29,1.46)*sign,Math.min(1.52,Math.max(.021,rise+between(-.57,.37))),
-        reach*between(.47,.82),thickness*between(.44,.76),count-1)
-    }
-  }
-  const m=[x+between(-.24,.24),h*.32,z]
-  beam(bark,[x,0,z],m,h*.023)
-  for(let i=0;i<5;i++)extend(m,i*1.26,between(.61,1.47),h*between(.163,.342),h*.0128,4)
-}
 export function streetWear(k){
   const {box,panel,beam,between,pick}=k
   for(const [x,z,sign] of [[-4.4,88,1],[4.61,98,-1],[-4.87,64,1],[4.6,57,-1],[-4.9,-34,1],[4.6,6,-1]]){

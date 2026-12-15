@@ -1,11 +1,13 @@
 import {open} from '../scripts/film/chrome.mjs'
-import {mkdir,writeFile} from 'node:fs/promises'
+import {mkdir,writeFile,readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import {viewpoints} from '../src/walk/viewpoints.js'
 import {settings} from '../src/config.js'
 
-const views=Object.fromEntries(viewpoints.map(({id,...view})=>[id,view]))
+const saved=process.env.VIEWPOINTS_JSON
+const positions=saved?JSON.parse(await readFile(saved,'utf8')):viewpoints
+const views=Object.fromEntries(positions.map(({id,...view})=>[id,view]))
 const exportShots=process.argv.slice(2)
 const folder=process.env.OUTPUT_DIR??'output/qa/people/location'
 const {page,browser}=await open(1280,'tests/walk-lab.html')
@@ -16,6 +18,7 @@ try{
   await mkdir(folder,{recursive:true})
   await page.waitForFunction(()=>window.portrait)
   await page.waitForLoadState('networkidle')
+  for(const name of exportShots)assert(Object.hasOwn(views,name),'Unknown viewpoint: '+name)
   for(const [name,view] of Object.entries(views)){
     if(exportShots.length&&!exportShots.includes(name))continue
     const obstruction=await page.evaluate(v=>window.portrait(v,false),view)

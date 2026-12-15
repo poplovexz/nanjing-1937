@@ -1,5 +1,6 @@
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
+import {setTimeout as delay} from 'node:timers/promises'
 import {readFile,stat,writeFile,mkdir,rename} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
 import {root,stem,titles} from './titles.mjs'
@@ -55,8 +56,25 @@ async function encode(shot){
   await writeFile(mark,signature)
   console.log(elapsed(),'complete',shot.id)
 }
-const pending=shots.slice()
-const run=async()=>{while(pending.length)await encode(pending.shift())}
+const pending=new Set(shots)
+const wait=Number(process.env.DOC_WAIT_SECONDS??0)
+const deadline=started+wait*1000
+const pollInterval=1800
+async function run(){
+  while(pending.size){
+    let next
+    for(const shot of pending){
+      const marker=join(root,'frames',shot.id,'.hash')
+      const ready=!wait||/^[a-f0-9]{64}$/.test(await readFile(marker,'utf8').catch(()=>''))
+      if(ready&&pending.delete(shot)){next=shot;break}
+    }
+    if(next)await encode(next)
+    else if(pending.size){
+      if(Date.now()>deadline)throw Error('Missing frames: '+[...pending].map(s=>s.id).join(', '))
+      await delay(pollInterval)
+    }
+  }
+}
 await Promise.all(Array.from({length:jobs},run))
 for(const {name} of outputs){
   const list=join(work,name+'.txt')

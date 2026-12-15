@@ -8,7 +8,7 @@ import {mixer,audioPanel} from '../tour/mix.js'
 import {city} from './terrain.js'
 import {clock,stops,speech,duration,storyAt,onFoot} from './route.js'
 import {pocketMix} from './pocketMix.js'
-import {sideStreet,vantage,scenes,visibleFrom} from './incidents.js'
+import {incidentConfig,sideStreet,vantage,scenes,visibleFrom} from './incidents.js'
 import {showPanel} from './reader.js'
 
 const icons={map:Map,book:BookOpen,camera:Camera,full:Maximize,help:CircleHelp,hide:EyeOff,feet:Footprints,direction:Navigation2,
@@ -157,6 +157,7 @@ function switchMode(){
     if(!running)play()
   }
   needs=true
+  update()
 }
 function onMove(dt){
   const key=k=>Number(pressed.has(k))
@@ -334,7 +335,10 @@ function frame(now){
   const animate=manual&&active()&&!panel.open
   if(animate){
     town.advance(dt)
-    if(branchRunning)branchTime=branches.time(branchTime+dt)
+    if(branchRunning){
+      branchTime=branches.time(branchTime+dt)
+      if(nearby)town.elapsed.set(nearby,Math.min(incidentConfig.duration,branchTime))
+    }
     at+=dt
     needs=true
   }

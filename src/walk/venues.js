@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {beds,layout} from '../bedding.js'
 import {makeModel} from '../models.js'
 import {courtyard,ward,wrapped} from '../tour/sets.js'
 import {weather} from '../film/surface.js'
@@ -66,8 +67,8 @@ function hospital(k,barrier,group){
     }
     barrier(s*3.83,9,4.35,.44)
     barrier(s*5.88,0,.42,18)
-    for(let i=0;i<6;i++)barrier(s*3.76,i*2.77-6.52,2.46,1.28)
   }
+  for(const {x,z} of beds)barrier(x,z,layout.length,layout.width)
   barrier(0,-8.87,12,.35)
   box(c.wood,[0,3.89,9],[3.42,1.02,.33])
   k.sign('金陵大學醫院',[0,3.89,9.27],4.88,.82,false,true)
@@ -139,7 +140,7 @@ export function venues(scene,blocks,solid){
       group.add(model)
     }
     if(animation[id])ticks.push([id,animation[id](group)])
-    group.traverse(m=>{if(m.isInstancedMesh)weather(m.material)})
+    group.traverse(m=>{if(m.isInstancedMesh&&!m.geometry.hasAttribute('expression'))weather(m.material)})
     const barrier=(u,v,w,d,enabled)=>{
       const [dx,dz]=rotate(angle,u,v)
       solid(x+dx,z+dz,axis?d:w,axis?w:d,enabled)

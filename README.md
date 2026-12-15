@@ -6,9 +6,13 @@
 
 ![南京 · 1937 第一人称交互网页的城南街市开场](study/preview.jpg)
 
+[打开六组同机位对照图](study/compare.jpg)　·　[下载第二版离线交互网页](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2/nanjing-1937-walk.html)
+
 ## 纪实导览视频《南京大屠杀 · 城内与江岸》
 
-[下载 1080p MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v1/nanjing-1937-1080p.mp4)　·　[下载 4K MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v1/nanjing-1937-4k.mp4)　·　[独立中文字幕](study/nanjing-1937-zh.srt)　·　[逐镜史料与剪辑说明](study/城内与江岸.md)
+[下载 1080p MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2/nanjing-1937-1080p.mp4)　·　[下载 4K MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2/nanjing-1937-4k.mp4)　·　[独立中文字幕](study/nanjing-1937-zh.srt)　·　[逐镜史料与剪辑说明](study/城内与江岸.md)
+
+第二版更新了人物、树木、车辆与病房，并重拍了鼓楼医院镜头。[第一版仍可下载](https://github.com/poplovexz/nanjing-1937/releases/tag/city-film-v1)。
 
 全片 2 分 03 秒。16 个动态镜头由同一套三维街区渲染，只有中文合成旁白，画面内附字幕。影片涉及杀害、押解、纵火和遇难者收殓。街区、人物和镜头顺序均为情境推演。
 
@@ -35,6 +39,10 @@ npm run dev
 | 步行主线、人物台词、镜头 | [story.json](src/walk/story.json)、[route.js](src/walk/route.js) |
 | 街口与支巷的事件分布、触发范围 | [incidents.js](src/walk/incidents.js) |
 | 人物动作、走位、街上人群 | [people.js](src/walk/people.js)、[actions.js](src/walk/actions.js)、[passing.js](src/walk/passing.js) |
+| 面部纹理定位与眼神 | [likeness.js](src/film/likeness.js)、[skin.js](src/film/skin.js)、[八张虚构成年面孔的图集](src/film/identities.webp) |
+| 病人、病床、枕头和被褥 | [patients.js](src/tour/patients.js)、[bedding.js](src/bedding.js) |
+| 行道树、货车与手推车 | [winter.js](src/winter.js)、[lorry.js](src/walk/lorry.js)、[parts.js](src/parts.js) |
+| 街巷与江岸的动作、烟尘和声音时点 | [beats.js](src/walk/beats.js)、[echo.js](src/film/echo.js)、[score.mjs](scripts/walk/score.mjs) |
 | 人物头部、发型、表情、动作 | [portrait.js](src/film/portrait.js)、[figures.js](src/film/figures.js) |
 | 军服和帽徽、日常衣物、手与鞋 | [uniform.js](src/film/uniform.js)、[costume.js](src/film/costume.js)、[accessories.js](src/film/accessories.js) |
 | 人物近景、镜头与光影 | [viewpoints.js](src/walk/viewpoints.js)、[optics.js](src/walk/optics.js)、[world.js](src/walk/world.js) |
@@ -47,9 +55,13 @@ npm run dev
 
 ## 在街上近看人物
 
-打开步行地图，选择“城南人物近景”，也可以按 C 依次切换四个位置。画面会暂停，拖动环顾、滚轮改变视野，按空格继续播放。点击“回到路线”恢复跟随。链接可使用 `?view=guard`、`?view=crowd`、`?view=onlookers`、`?view=cloth`。每个入口使用同一座城、同一组人物和同一条时间轴。
+打开步行地图，选择“人物与场景近看”，也可以按 C 依次切换九个位置。画面会暂停，拖动环顾、滚轮改变视野，按空格继续播放。点击“回到路线”恢复跟随。链接可使用 `?view=guard`、`?view=crowd`、`?view=onlookers`、`?view=cloth`、`?view=truck`、`?view=avenue`、`?view=ward`、`?view=transfer`、`?view=quay`。每个入口使用同一座城、同一组人物和同一条时间轴。
 
 服装轮廓参照[南京大学档案馆图 4 所示的 1937 年 12 月 17 日日军入城式](https://historymuseum.nju.edu.cn/info/1201/70961.htm)。立领、领章与竖式肩章的时代区分参考[军服考辨文章](https://www.thepaper.cn/newsDetail_forward_3225226)，帽盔上的星形标记参考[南京考古报道](https://www.zgjssw.gov.cn/shixianchuanzhen/nanjing/202504/t20250403_8473003.shtml)。入城式照片只用于比较服装外形，不证明街口事件的经过。模型的具体衣色、磨损、个人装束、表情、动作均为美术推演，不据以识别军衔、部队或个人。
+
+病房和送医门板分别设置卧姿人物、病衣、枕头和被褥。观察床边可见随呼吸变化的被面和病人的手。床位数量、伤员相貌、医护动作、车身造型与树种均属美术推演。开场街口的两次枪声用于说明综合情境，不能当作某一案件的原始记录。中山码头一段依据[纪念馆刊载的刘永兴证言](https://www.19371213.com.cn/sylm/xwzx/202601/t20260114_5766258.html)表现集体屠杀，具体动作、时间间隔和烟尘由创作者编排。
+
+面部图集 `src/film/identities.webp` 使用八张 AI 生成的虚构成年面孔。替换图集时，同步修改 `likeness.js` 中的图像尺寸与五官定位坐标。它和下面的 MakeHuman 底图是两份独立资源。
 
 人物使用成人头部网格和 [MakeHuman 系统素材中的六份 CC0 面部纹理](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html)。仓库已包含处理好的网格和图集。需要重做时，先运行下列命令。最后一个参数指向解压后包含 `skins/` 的目录。脚本只提取面部区域。
 
@@ -59,7 +71,7 @@ python3 scripts/film/heads.py .cache/heads --female
 node scripts/film/atlas.mjs /path/to/unpacked/assets
 ```
 
-保持开发服务器运行，执行 `node tests/characters.mjs` 可检查头部、全身、服装、近景链接和交互。用 `node tests/portraits.mjs guard crowd onlookers cloth` 从网页导出四张带有复原标注的 4K 图。镜头拉近后会按画面中心的距离调整景深，俯瞰与低负载模式会简化实时光影。4K 指导出的像素尺寸。
+执行 `npm run test:models` 可检查床位网格、树木和声画时点。保持开发服务器运行，执行 `node tests/characters.mjs` 可检查头部、全身、服装、近景链接和交互。用 `node tests/portraits.mjs guard crowd onlookers cloth truck avenue ward transfer quay` 从网页导出九张带有复原标注的 4K 图。镜头拉近后会按画面中心的距离调整景深，俯瞰与低负载模式会简化实时光影。4K 指导出的像素尺寸。
 
 ## 构建与协作
 

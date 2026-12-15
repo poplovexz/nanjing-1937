@@ -12,7 +12,7 @@ const root=resolve(process.env.DOC_DIR??'output/documentary')
 const width=proof?record.proofWidth:size.width,height=Math.round(width*size.height/size.width)
 const base=join(root,proof?'proofs':'frames')
 const digest=createHash('sha256')
-for(const dir of ['src/walk','src/film','src/tour','public/walk']){
+for(const dir of ['src','src/walk','src/film','src/tour','public/walk']){
   for(const file of (await readdir(dir)).sort()){
     if(!/\.(js|json|webp)$/.test(file))continue
     digest.update(await readFile(join(dir,file)))

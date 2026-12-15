@@ -8,6 +8,10 @@ system assets pack. Author: makehuman_system. License: CC0.
 https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
 https://creativecommons.org/publicdomain/zero/1.0/
 
+The eight adult faces in src/film/identities.webp are original, AI-generated
+texture references for fictional characters. They are not historical photographs
+or portraits of specific victims, survivors or military personnel.
+
 Nanjing 1937 original source code
 The MIT License
 

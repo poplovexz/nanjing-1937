@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {pathFor} from '../config.js'
 import {materials} from './terrain.js'
-import {weather} from '../film/surface.js'
+import {kinds} from '../winter.js'
+import {weather,textile} from '../film/surface.js'
 
 function finish(material,repeat){
   material.customProgramCacheKey=()=> 'walk-surface'
@@ -45,6 +46,21 @@ export async function finishes(){
     lib[key]=new T.MeshLambertMaterial()
     weather(lib[key])
   }
+  const bark=new T.MeshStandardMaterial({roughness:.97,vertexColors:true,side:T.DoubleSide})
+  bark.onBeforeCompile=program=>{
+    program.uniforms.bark={value:textile()}
+    program.vertexShader='varying vec3 barkPos;\n'+program.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nbarkPos=(instanceMatrix*vec4(position,1.)).xyz;')
+    program.fragmentShader='uniform sampler2D bark; varying vec3 barkPos;\n'+program.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec2 cell=vec2(barkPos.x+barkPos.z*.75,barkPos.y*.27+barkPos.z*.21);
+      float scale=texture2D(bark,cell*.78).r;
+      float lines=texture2D(bark,cell*2.71+.21*scale).r;
+      diffuseColor.rgb*=clamp(.93+2.7*(lines-.5)+1.43*(scale-.5),.26,1.95);
+      diffuseColor.rgb*=mix(.52,1.,smoothstep(.05,.56,barkPos.y));
+    `)
+  }
+  for(const kind of kinds)lib[kind]=bark
   return lib
 }
 export function signMaker(){

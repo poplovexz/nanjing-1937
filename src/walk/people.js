@@ -82,8 +82,7 @@ function stall(t){
 function river(t){
   const mass=bank(Math.max(22,t+5))
   const rows=mass.map(p=>({...p,x:city.quay[0]-p.x,z:city.quay[1]-p.z,yaw:p.yaw+pi,
-    floor:heightAt(0,city.quay[1]-p.z),
-    reach:p.military?.72*pace(t,32.42,36.65):0}))
+    floor:heightAt(0,city.quay[1]-p.z)}))
   for(let i=0;i<18;i++){
     const guard=i>=14
     const u=step(t,4.19,30.1)

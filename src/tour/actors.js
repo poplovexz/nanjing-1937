@@ -89,19 +89,19 @@ function hospital(t){
   const {z}=transfer(t)
   const carry=1-ramp(14.7,16,t)
   const lower=.31*(ramp(13.35,15.44,t)-ramp(15.5,17.4,t))
-  const list=[-1,1].map((sign,i)=>person(i,sign*(.58+.61*ramp(15.72,18.55,t)),z-.12,
+  const list=[-1,1].map((sign,i)=>person(i,sign*(.58+.89*ramp(15.72,18.55,t)),z-.12-.38*ramp(15.72,18.55,t),
     -sign*1.48*ramp(12.41,13.85,t),{carry,walk:whileMoving(.48,12.64,t)*.79,
       floor:.024,bend:lower,look:-sign*.19}))
   const approach=ramp(8,13.56,t)
-  list.push(person(2,1.96-.96*approach,2.53-.81*approach,-2.4,{
+  list.push(person(2,1.96-1.15*approach,2.53-1.22*approach,-1.886,{
     medic:true,female:true,wave:pulse(9.1,12.41,t),walk:pulse(8,13.56,t),
-    bend:.53*pulse(16,21.71,t),tend:ramp(15.7,17.33,t),floor:.024}))
-  list.push(person(3,-1.66+.89*approach,2.3-.67*approach,2.3,{
-    medic:true,walk:pulse(8,13.56,t),bend:.48*ramp(13,15,t),tend:ramp(13,14.5,t),floor:.024}))
+    bend:.39*pulse(16,22.5,t),tend:ramp(15.7,17.33,t),floor:.024}))
+  list.push(person(3,-1.66+.851*approach,2.3-1.244*approach,1.817,{
+    medic:true,walk:pulse(8,13.56,t),bend:.39*ramp(13,15,t),tend:ramp(13,14.5,t),floor:.024}))
   for(let i=0;i<6;i++){
     const sign=i%2?1:-1
-    list.push(person(4+i,sign*3.32,-5.53+2.77*i,pi,{medic:true,female:i%3!==0,
-      bend:.39+.12*Math.cos(t*1.44+i),tend:1,floor:.024}))
+    list.push(person(4+i,sign*3.967,-5.548+2.77*i,pi,{medic:true,female:i%3!==0,
+      bend:.35+.092*Math.cos(t*1.44+i),tend:1,floor:.024}))
   }
   return list
 }

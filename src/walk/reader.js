@@ -64,7 +64,7 @@ function notes(stop){
 const guide=`<h3>做一名见证者</h3>
 <p>全程以第一人称沿街步行。时间轴把多处事件串成一段行程，右上角的步行地图可以定位和回看。现场含模拟枪声和集体杀害，可暂停、静音或跳到下一段。</p>
 <p>按 W A S D 或拖动屏幕摇杆可自行行走，按住 Shift 加快。拖动画面环顾，方向键也可转头，滚轮改变视野。自由步行时，走近下一处会开始讲述。走近街角时，周围的情境会同时展开。走进支巷，配音转为当地的讲述。离开后继续主线。按 R 在原地回看周围的事件。点击底部“回到路线”恢复跟随。</p>
-<p>从步行地图选择“城南人物近景”，或按 C 切换近景。进入时画面暂停，可拖动观察或用滚轮调整视野。空格暂停或继续，V 俯瞰，H 隐藏界面，M 静音。双击画面也能恢复界面。相机按钮可导出 3840 × 2160 图片。</p>
+<p>从步行地图选择“人物与场景近看”，或按 C 切换近景。进入时画面暂停，可拖动观察或用滚轮调整视野。空格暂停或继续，V 俯瞰，H 隐藏界面，M 静音。双击画面也能恢复界面。相机按钮可导出 3840 × 2160 图片。</p>
 <h3>阅读这座城</h3>
 <p>三维街区压缩了南京城的距离。由档案、日记和幸存者口述支持的事件与为连贯叙事补足的空间分别说明。声音为合成配音，情境对白为创作。</p>
 <p>材质取自 <a href="https://polyhaven.com/license" target="_blank" rel="noopener">Poly Haven</a>，成年面部基于 MakeHuman，均为 CC0 资产。</p>`
@@ -101,7 +101,7 @@ export function showPanel(kind,stop,pos,jump,visit,closeup){
       b.onclick=()=>{layer.close();visit(s)}
       $('.alleys').append(b)
     }
-    content.querySelector('.grid').insertAdjacentHTML('afterend','<h3>城南人物近景</h3><div class="alleys" id="views"></div><p>在街上停下观察。选择播放后可继续行走，按 C 切换近景。</p>')
+    content.querySelector('.grid').insertAdjacentHTML('afterend','<h3>人物与场景近看</h3><div class="alleys" id="views"></div><p>选定机位后暂停。选择播放后可继续行走，按 C 切换近景。</p>')
     for(const v of viewpoints){
       const b=document.createElement('button')
       b.textContent=v.title

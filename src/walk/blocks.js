@@ -1,5 +1,5 @@
 import {scenes} from './incidents.js'
-import {winterTree,streetWear} from './detail.js'
+import {streetWear} from './detail.js'
 import {workshop,pi,ink} from '../workshop.js'
 import {furnish} from '../parts.js'
 import {city} from './terrain.js'
@@ -204,11 +204,11 @@ export function buildStreets(scene,library,solid){
   for(const [x,z,yaw] of [[-18.8,88,.36],[3.8,82,1.4],[-4,25,2],[5.1,-31,1.1],[-12,3,.6],[20,55,-.53]])ground.cart(x,z,yaw,false)
   for(const z of [-68,-56,-31,-25,-2,8,24,33,51,76,86,104]){
     for(const s of [-1,1]){
-      winterTree(ground,s*ground.between(5,6),z,ground.between(5.7,10))
+      ground.tree(s*ground.between(5,6),z,ground.between(5.7,10))
     }
   }
   for(let n=0;n<17;n++){
-    winterTree(ground,ground.between(-58,-22),ground.between(-56,-52),ground.between(5.86,11))
+    ground.tree(ground.between(-58,-22),ground.between(-56,-52),ground.between(5.86,11))
   }
   for(let n=0;n<690;n++){
     const x=ground.between(-62,-22),z=ground.between(-72,-52)

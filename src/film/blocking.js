@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {frameAt,shots,ramp,mix,randomSeries,events,tau} from './score.js'
+import {shoreBeat} from './echo.js'
 import {ground} from './places.js'
 const pi=Math.PI
 const rnd=randomSeries()
@@ -14,7 +15,7 @@ const rows=Array.from({length:144},(_,id)=>{
   const first=lane!==undefined&&!row
   return {x:first?lane:x,z:first?-1:z,id,offset,clear:lane!==undefined&&row>0,
     direction:rnd()>.5?1:-1,yaw:first?0:(rnd()-.5)*.57,
-    wait:events.sit+rnd()*2.65,impact:events.attack+rnd()*2.39,pace:.48+rnd()*.63}
+    wait:events.sit+rnd()*2.65,impact:events.attack+.143+rnd()*2.39,pace:.48+rnd()*.63}
 }).filter(p=>!p.clear&&(p.x<6.54||p.x>8.79))
 
 function room(t){
@@ -58,7 +59,7 @@ export function bank(t){
   for(let i=0;i<8;i++){
     const x=(i-4)*4+.3
     const z=-7.31
-    all.push({id:i,x,z,military:true,floor:ground(z),yaw:.14*Math.sin(i*4.57),
+    all.push({id:i,x,z,military:true,beat:shoreBeat(t,i),floor:ground(z),yaw:.14*Math.sin(i*4.57),
       wave:i%2===0?ramp(22.5,23,t)-ramp(24.3,25.1,t):0,
       look:.37*Math.sin(t+i*3),bend:(.13+.036*Math.cos(i*4))*(ramp(36.7,38.02,t)-ramp(42.31,43.75,t))})
   }
@@ -68,7 +69,7 @@ export function bank(t){
     const x=lanes[s]+.11
     const z=mix(-6.82,-1.75,f)-5.27*depart
     const bend=ramp(30.4,31.53,t)-ramp(32.62,33.47,t)
-    all.push({id:s,x,z,yaw:-.19+pi*ramp(33.34,34.02,t),
+    all.push({id:s,x,z,stowed:true,yaw:-.19+pi*ramp(33.34,34.02,t),
       military:true,walk:Math.sin(f*pi)+Math.sin(depart*pi),floor:ground(z),bend:1.12*bend})
   }
   return all

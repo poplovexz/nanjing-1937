@@ -1,4 +1,5 @@
 import {atelier,tailoring,p,small,cyl,sphere,cube} from './needle.js'
+import {stageProp} from './wardrobe.js'
 import {makeHead,headStyles} from './portrait.js'
 import {insignia,pack} from './uniform.js'
 import {hand,shoe,legWrap,bundle} from './accessories.js'
@@ -13,6 +14,15 @@ function torso(military,winter=false){
     [.399,.202,.146],[.433,.215,.137],[.455,.215,.123],[.474,.196,.108],
     [.494,.148,.094],[.514,.103,.083],[.531,.065,.064],[.532,.025,.02]]
   const shell=tailoring(profile,winter?.031:military?.012:.019,40)
+  const cloth=shell.attributes.position
+  for(let i=0;i<cloth.count;i++){
+    const x=cloth.getX(i),y=cloth.getY(i),z=cloth.getZ(i)
+    const pinch=Math.exp(-(((y-.12)/.14)**2))
+    const bias=Math.sin(19*x+4*y+z*17)
+    const drape=.027*pinch*Math.cos(73*y+3*bias)+.013*Math.sin(32*y+2*bias)
+    cloth.setXYZ(i,x*(1+drape),y+.004*bias,z*(1+drape))
+  }
+  shell.computeVertexNormals()
   add(shell,(x,y,z)=>{
     const waist=Math.exp(-(((y-.154)/.084)**2))
     const pressure=Math.sin(126*y+22*x+Math.sin(29*x+z*14))
@@ -59,7 +69,16 @@ function limb(type){
       [.285,.929],[.346,.99],[.477,1.044],[.566,1.01],[.61,1.053],[.731,1.097],[.83,1.111],
       [.943,1.145],[1,1.122],[1.099,1.05],[1.176,.831],[1.219,.58],[1.24,.245],[1.245,0]]
   if(type==='arm')profile.splice(-6,6,[1,1.093],[1.085,.994],[1.14,.776],[1.177,.51],[1.19,.13],[1.19,0])
-  const shell=tailoring(profile.map(([y,r])=>[y,r,r*1.035]),arms?.037:.046,19)
+  const shell=tailoring(profile.map(([y,r])=>[y,r,r*1.035]),arms?.034:.038,25)
+  const ring=shell.attributes.position
+  for(let i=0;i<ring.count;i++){
+    const x=ring.getX(i),y=ring.getY(i),z=ring.getZ(i)
+    const drift=Math.sin(x*1.9+y*5-z*3.6)
+    const bunch=Math.exp(-(((y-(hem?.77:.12))/.37)**2))
+    const fold=bunch*(.039*Math.sin(28*y+drift*2)+.026*Math.cos(37*y+2.8*z))
+    ring.setXYZ(i,x*(1+fold),y+.013*drift*bunch,z*(1+fold))
+  }
+  shell.computeVertexNormals()
   add(shell,(x,y,z)=>new T.Color(p.coat).multiplyScalar(.944+.07*Math.sin(69*y+2.28*x+Math.cos(4*z))*.92))
   if(hem)add(tailoring([[-.008,.601,.62],[.002,.864,.88],[.023,.881,.899],[.094,.888,.906],
     [.103,.898,.916],[.112,.897,.924]],.012),0xe1d9ce)
@@ -74,10 +93,14 @@ function prop(type){
     bundle({add,line})
   }else if(type==='apron'){
     add(tailoring([[-.31,.25,.175],[-.17,.227,.154],[.014,.202,.145],[.144,.181,.137]],.019),p.coat)
-  }else if(type==='mouth')add(small,0x46251e,[0,0,0],[.016,.007,.004])
-  else if(type==='band')add(cyl,0xf4ecdb,[0,0,0],[.095,.112,.095])
+  }else if(type==='band')add(cyl,0xf4ecdb,[0,0,0],[.095,.112,.095])
   else if(type==='pen')add(cyl,0x302621,[0,0,0],[.007,.181,.007],[.35,0,.17])
-  else if(type==='gauze')add(cube,0xe4ded0,[0,0,0],[.22,.07,.14])
+  else if(type==='gauze'){
+    for(let j=0;j<3;j++){
+      add(cube,j===1?0xcdc7b9:0xede9db,[0,j*.008,0],[.089,.006,.079],[.027*j,j*.065,0])
+      add(cyl,0xe0dbd2,[0,.008*j,.039],[.0045,.089,.0045],[0,0,Math.PI/2])
+    }
+  }
   else if(type==='ladle'){
     add(cyl,0x604837,[0,-.128,.115],[.015,.48,.015],[-.78,0,0])
     add(sphere,0x706764,[0,-.298,.287],[.092,.056,.084])
@@ -87,10 +110,11 @@ function prop(type){
 export function costumes(extended=false){
   const extras=extended?{winter:torso(false,true)}:{}
   for(const style of headStyles)extras[style]=makeHead(style)
-  if(extended)for(const name of ['roll','bowl','apron','mouth','band','pen','gauze','ladle'])extras[name]=prop(name)
+  if(extended)for(const name of ['roll','bowl','apron','band','pen','gauze','ladle'])extras[name]=prop(name)
 
-  return {...extras,pack:pack(),jacket:torso(false),coat:torso(true),
+  return {...extras,prop:stageProp(),pack:pack(),jacket:torso(false),coat:torso(true),
     arm:limb('arm'),forearm:limb('forearm'),thigh:limb('thigh'),calf:limb('calf'),
     left:hand(-1,false),right:hand(1,false),leftGrip:hand(-1,true),rightGrip:hand(1,true),
+    leftWide:hand(-1,true,true),rightWide:hand(1,true,true),
     boot:legWrap(),shoe:shoe(false),leather:shoe(true)}
 }

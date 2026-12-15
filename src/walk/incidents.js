@@ -54,7 +54,7 @@ export const scenes=[...boulevard,...lanes].map(([x,z,kind,at,side],i)=>{
   const lead=at===0&&kind!=='arson'?incidentConfig.openingLead:0
   return {lead,x:main?x:x+bias*sign,z,kind,main,sign,at,id:'side'+i,index:i,title,stage,intro,extra,
     date:'街巷见闻 · 综合推演',limit:
-    '街头与支巷中的人物、动作、顺序和现场人数属情境推演。同类场景在不同街区出现，不代表多起得到逐一核实的案件。'}
+    `街头与支巷中的人物、动作、顺序和现场人数属情境推演。${['raid','attack'].includes(kind)?'遇害方式及声画时点为综合示意，无法据此还原某一案件。':''}同类场景在不同街区出现，不代表多起得到逐一核实的案件。`}
 })
 const {streetRange,distance,voiceRange,crossRange,crossStreets,duration}=incidentConfig
 const gap=(s,p)=>Math.hypot(s.x-p.x,s.z-p.z)
