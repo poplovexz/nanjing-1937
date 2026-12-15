@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import './ward.mjs'
 import {readFile} from 'node:fs/promises'
 import sharp from 'sharp'
 import {beds,linen,pillow,quilt} from '../src/bedding.js'

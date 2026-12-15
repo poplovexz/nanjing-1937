@@ -48,5 +48,5 @@ export function likeness(style,raw){
     const fade=ramp(148,125,Math.abs(u-mid))
     return [u/atlas.width,1-v/atlas.height,front*fade]
   }
-  return {sample,jaw,eyeY:(lo+hi)/2000,depth:depth/1000}
+  return {sample,jaw,lo:lo/1000,hi:hi/1000,eyeY:(lo+hi)/2000,depth:depth/1000}
 }

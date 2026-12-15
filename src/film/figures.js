@@ -284,8 +284,12 @@ export function cast(scene,capacity,detailDistance=15,extended=false){
       rot.multiply(new T.Quaternion().setFromAxisAngle(vec(1,0,0),relax))
       if(wrist)rot.slerp(wrist,carrying)
       if(s.medic&&s.tend){
-        const moving=new T.Quaternion().setFromRotationMatrix(spine)
-        moving.multiply(new T.Quaternion().setFromEuler(new T.Euler(-1.29,side*1.24,0)))
+        // Turn the palm toward the patient while keeping the fingers
+        // on the forearm axis as the carer leans and reaches.
+        const axis=handDirection.clone().negate()
+        const back=vec(side*.32,1,0).multiplyScalar(side).projectOnPlane(axis).normalize()
+        const thumb=back.clone().cross(axis)
+        const moving=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(back,axis,thumb))
         rot.slerp(moving,s.tend)
         if(dressing){
           const pad=vec(-.037,-.078,0).applyQuaternion(rot).add(hand)

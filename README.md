@@ -6,13 +6,13 @@
 
 ![南京 · 1937 第一人称交互网页的城南街市开场](study/preview.jpg)
 
-[打开六组同机位对照图](study/compare.jpg)　·　[下载第二版离线交互网页](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2/nanjing-1937-walk.html)
+[打开六组同机位对照图](study/compare.jpg)　·　[鼓楼医院修正前后对照](study/ward-comparison.jpg)　·　[下载 2.1 版离线交互网页](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2.1/nanjing-1937-walk.html)
 
 ## 纪实导览视频《南京大屠杀 · 城内与江岸》
 
-[下载 1080p MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2/nanjing-1937-1080p.mp4)　·　[下载 4K MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2/nanjing-1937-4k.mp4)　·　[独立中文字幕](study/nanjing-1937-zh.srt)　·　[逐镜史料与剪辑说明](study/城内与江岸.md)
+[下载 1080p MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2.1/nanjing-1937-1080p.mp4)　·　[下载 4K MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v2.1/nanjing-1937-4k.mp4)　·　[独立中文字幕](study/nanjing-1937-zh.srt)　·　[逐镜史料与剪辑说明](study/城内与江岸.md)
 
-第二版更新了人物、树木、车辆与病房，并重拍了鼓楼医院镜头。[第一版仍可下载](https://github.com/poplovexz/nanjing-1937/releases/tag/city-film-v1)。
+2.1 版调整了卧床和转运患者的颈部、眼睑、手指与被褥，也修正了医护人员俯身时的手腕方向。交互网页可用 `?view=ward` 查看 03:07 的床边近景，视频的鼓楼医院镜头从 01:02 开始。[第二版](https://github.com/poplovexz/nanjing-1937/releases/tag/city-film-v2)和[第一版仍可下载](https://github.com/poplovexz/nanjing-1937/releases/tag/city-film-v1)。
 
 全片 2 分 03 秒。16 个动态镜头由同一套三维街区渲染，只有中文合成旁白，画面内附字幕。影片涉及杀害、押解、纵火和遇难者收殓。街区、人物和镜头顺序均为情境推演。
 
@@ -40,7 +40,7 @@ npm run dev
 | 街口与支巷的事件分布、触发范围 | [incidents.js](src/walk/incidents.js) |
 | 人物动作、走位、街上人群 | [people.js](src/walk/people.js)、[actions.js](src/walk/actions.js)、[passing.js](src/walk/passing.js) |
 | 面部纹理定位与眼神 | [likeness.js](src/film/likeness.js)、[skin.js](src/film/skin.js)、[八张虚构成年面孔的图集](src/film/identities.webp) |
-| 病人、病床、枕头和被褥 | [patients.js](src/tour/patients.js)、[bedding.js](src/bedding.js) |
+| 病人、病床、枕头和被褥 | [患者](src/tour/patients.js)、[头颈与眼睑](src/film/rest.js)、[手臂和袖口](src/tour/bedArms.js)、[姿势](src/tour/bedPose.js)、[被褥](src/bedding.js) |
 | 行道树、货车与手推车 | [winter.js](src/winter.js)、[lorry.js](src/walk/lorry.js)、[parts.js](src/parts.js) |
 | 街巷与江岸的动作、烟尘和声音时点 | [beats.js](src/walk/beats.js)、[echo.js](src/film/echo.js)、[score.mjs](scripts/walk/score.mjs) |
 | 人物头部、发型、表情、动作 | [portrait.js](src/film/portrait.js)、[figures.js](src/film/figures.js) |
@@ -71,7 +71,7 @@ python3 scripts/film/heads.py .cache/heads --female
 node scripts/film/atlas.mjs /path/to/unpacked/assets
 ```
 
-执行 `npm run test:models` 可检查床位网格、树木和声画时点。保持开发服务器运行，执行 `node tests/characters.mjs` 可检查头部、全身、服装、近景链接和交互。用 `node tests/portraits.mjs guard crowd onlookers cloth truck avenue ward transfer quay` 从网页导出九张带有复原标注的 4K 图。镜头拉近后会按画面中心的距离调整景深，俯瞰与低负载模式会简化实时光影。4K 指导出的像素尺寸。
+执行 `npm run test:models` 可检查床位网格、树木和声画时点。单独运行 `node tests/ward.mjs` 可验证 12 张病床及门板上患者的颈部形状、腕部方向与呼吸起伏时的指腹间距。保持开发服务器运行，执行 `node tests/characters.mjs` 可检查头部、全身、服装、近景链接和交互。用 `node tests/portraits.mjs guard crowd onlookers cloth truck avenue ward transfer quay` 从网页导出九张带有复原标注的 4K 图。镜头拉近后会按画面中心的距离调整景深，俯瞰与低负载模式会简化实时光影。4K 指导出的像素尺寸。
 
 ## 构建与协作
 

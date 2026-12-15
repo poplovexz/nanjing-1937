@@ -39,7 +39,8 @@ export function pillow(spec){
   return patch(36,60,(t,u)=>{
     const a=tau*u,v=Math.PI*(t-.5),h=power(Math.sin(v)),r=power(Math.cos(v))
     const x=w*power(Math.cos(a))*r,z=.227*power(Math.sin(a))*r
-    const dent=.044*bell(x/.146)*bell(z/.127)
+    const nape=.019*bell(x/.146)*bell((z+.135)/.061)
+    const dent=.047*bell(x/.146)*bell((z+.036)/.1)-nape
     const crease=Math.sin(43*a+4*h)*.006*bell((r-.91)/.18)
     const seam=bell(h/.047)
     return {x:x*(1+.031*seam),z:head+z*(1+.043*seam),
@@ -64,7 +65,8 @@ export function fall(spec,x,z,phase){
   const toe=ramp(spec.end+.012,spec.end+.169,z)
   const slope=1-.93*outer
   const cover=.036+toe*(slope*(chest+hip+leg)+bell((u-line)/.104)*arch+side*.55+creases)
-  return cover-spec.drop*edge+ramp(.89,1,u/spec.width)*.009*Math.sin(32*z+phase)
+  const padding=.044*bell((z-.048)/.37)*slope
+  return cover-padding-spec.drop*edge+ramp(.89,1,u/spec.width)*.009*Math.sin(32*z+phase)
 }
 export function quilt(spec,phase=0){
   const {width,top,end}=spec
