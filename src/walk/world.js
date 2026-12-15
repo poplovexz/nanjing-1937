@@ -2,7 +2,7 @@ import * as T from 'three'
 import {optics} from './optics.js'
 import {buildStreets} from './blocks.js'
 import {plunder} from './loot.js'
-import {advanceStreets,syncGuided} from './incidents.js'
+import {advanceStreets,syncGuided,scenes,incidentConfig} from './incidents.js'
 import {fire} from './smoke.js'
 import {waterside} from './river.js'
 import {venues} from './venues.js'
@@ -70,18 +70,21 @@ export async function createCity(canvas){
     camera.aspect=w/h
     camera.updateProjectionMatrix()
   }
-  function draw(t,clock,force=false,exporting=false){
+  function draw(t,clock,force=false,exporting=false,lens){
     const {x,z,yaw,pitch}=pos
-    if(above){
+    if(lens){
+      camera.position.fromArray(lens.eye)
+      camera.lookAt(...lens.aim)
+    }else if(above){
       camera.position.set(x+13,city.skyHeight,z+51)
       camera.lookAt(x,1,z-12)
     }else{
       camera.position.set(x,city.eye+heightAt(x,z),z)
       camera.rotation.set(pitch,-yaw,0)
     }
-    camera.fov=(camera.aspect<1?76:above?65:60)*dragZoom
+    camera.fov=lens?.fov??(camera.aspect<1?76:above?65:60)*dragZoom
     camera.updateProjectionMatrix()
-    scene.fog.density=above?.005:.016
+    scene.fog.density=lens?.fog??(above?.005:.016)
     sunlight.position.set(x+19,39,z+17)
     sunlight.target.position.set(x,0,z)
     const dirty=force||lastZoom!==dragZoom||t!==previous||previousAbove!==above||Math.hypot(atX-x,atZ-z)>.31
@@ -101,7 +104,7 @@ export async function createCity(canvas){
     heat(clock,local('river',t),pos,elapsed)
     sea(clock,camera,renderer,above)
     if(above||low&&!exporting)renderer.render(scene,camera)
-    else finish(scene,camera,dragZoom,exporting)
+    else finish(scene,camera,lens?.focus??dragZoom,exporting)
   }
   function capture(t,clock,place=storyAt(t)){
     const {width,height}=settings.frame
@@ -127,7 +130,20 @@ export async function createCity(canvas){
     return shot
   }
   resize()
-  return {elapsed,pos,move,draw,resize,capture,bounds,blocked,
+  // This isolated export scene uses the recorded viewpoint and no visitor controls.
+  function frame(t,lens,width,height){
+    if(canvas.width!==width||canvas.height!==height)renderer.setSize(width,height,false)
+    camera.aspect=width/height
+    above=!!lens.air
+    syncGuided(elapsed,t)
+    if(lens.air)for(const s of scenes){
+      if(!s.main)elapsed.set(s,(t+s.index)%incidentConfig.duration)
+    }
+    Object.assign(pos,{x:lens.eye[0],z:lens.eye[2]})
+    draw(t,t,true,true,lens)
+    if(renderer.getContext().isContextLost())throw Error('WebGL context lost')
+  }
+  return {elapsed,pos,move,draw,frame,resize,capture,bounds,blocked,
     reduce:()=>{if(!low){low=true;resize()}},
     guided(t){syncGuided(elapsed,t);Object.assign(pos,path(t))},
     follow(t,dt){advanceStreets(elapsed,pos,dt,t);Object.assign(pos,path(t))},

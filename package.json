@@ -22,7 +22,11 @@
     "test:video": "node tests/movie.mjs",
     "walk": "node scripts/walk/pack.mjs",
     "test:walk": "node tests/walk.mjs",
-    "test:streets": "node tests/streets.mjs"
+    "test:streets": "node tests/streets.mjs",
+    "doc:proof": "node scripts/documentary/export.mjs --proof",
+    "doc:render": "node scripts/documentary/export.mjs",
+    "doc:encode": "node scripts/documentary/encode.mjs",
+    "test:doc": "node tests/documentary.mjs"
   },
   "dependencies": {
     "lucide": "^1.91.0",

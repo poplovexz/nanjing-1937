@@ -6,6 +6,12 @@
 
 ![南京 · 1937 第一人称交互网页的城南街市开场](study/preview.jpg)
 
+## 纪实导览视频《南京大屠杀 · 城内与江岸》
+
+[下载 1080p MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v1/nanjing-1937-1080p.mp4)　·　[下载 4K MP4](https://github.com/poplovexz/nanjing-1937/releases/download/city-film-v1/nanjing-1937-4k.mp4)　·　[独立中文字幕](study/nanjing-1937-zh.srt)　·　[逐镜史料与剪辑说明](study/城内与江岸.md)
+
+全片 2 分 03 秒。16 个动态镜头由同一套三维街区渲染，只有中文合成旁白，画面内附字幕。影片涉及杀害、押解、纵火和遇难者收殓。街区、人物和镜头顺序均为情境推演。
+
 ## 下载与编辑
 
 [下载可编辑源码 ZIP](https://github.com/poplovexz/nanjing-1937/archive/refs/heads/main.zip)，解压后在含有 `package.json` 的项目目录打开终端。也可用 Git 获取项目。

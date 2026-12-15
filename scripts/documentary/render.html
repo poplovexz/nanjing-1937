@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="zh"><meta charset="utf-8"><base href="/"><link rel="icon" href="seal.svg">
+<style>body{margin:0}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas>
+<script type="module">
+import {createCity} from '/src/walk/world.js'
+import {lens,shots,rate,record} from '/scripts/documentary/shots.js'
+const canvas=document.querySelector('canvas')
+const city=await createCity(canvas)
+window.exportTake=async({id,width,height,frames,endpoint})=>{
+  const shot=shots.find(s=>s.id===id)
+  const flight=[]
+  for(const [index,frame] of frames.entries()){
+    const seconds=frame/rate
+    city.frame(shot.origin+seconds,lens(shot,seconds),width,height)
+    const post=new Promise((accept,reject)=>canvas.toBlob(blob=>{
+      if(blob)accept(blob)
+      else reject(Error('Frame encoding failed'))
+    },'image/jpeg',record.quality)).then(async blob=>{
+      const response=await fetch(endpoint+'/'+index,{method:'POST',body:blob})
+      if(!response.ok)throw Error('Frame rejected')
+    })
+    flight.push(post)
+    if(flight.length>=record.parallel)await flight.shift()
+  }
+  await Promise.all(flight)
+}
+</script></html>

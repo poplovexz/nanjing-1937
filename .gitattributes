@@ -4,6 +4,8 @@
 *.json text eol=lf
 *.py text eol=lf
 *.mp3 binary
+*.flac binary
+*.srt text eol=lf
 *.depth binary
 *.webp binary
 *.png binary
