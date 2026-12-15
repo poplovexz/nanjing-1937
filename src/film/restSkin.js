@@ -3,12 +3,16 @@ import {textile} from './surface.js'
 import matron from './resting-matron.webp?inline'
 import group from './resting-faces.webp?inline'
 
-const map=url=>{
-  const image=new T.TextureLoader().load(url)
+const loader=new T.TextureLoader()
+const map=async url=>{
+  const image=await loader.loadAsync(url)
   image.colorSpace=T.SRGBColorSpace
   image.anisotropy=8
   return image
 }
+// A deep link can pause after a single frame. Decode both atlases once
+// before any ward can construct its material, including the offline viewer.
+const [atlas,primary]=await Promise.all([map(group),map(matron)])
 const shared=`
   varying vec3 localSkin,atlasUV,faceKind;
 `
@@ -104,7 +108,7 @@ const fill=`
 `
 export function patientSkin(){
   const mat=new T.MeshStandardMaterial({roughness:.57,vertexColors:true,side:T.DoubleSide})
-  const maps={restAtlas:{value:map(group)},restPrimary:{value:map(matron)},noiseMap:{value:textile()}}
+  const maps={restAtlas:{value:atlas},restPrimary:{value:primary},noiseMap:{value:textile()}}
   mat.customProgramCacheKey=()=> 'ward-dermis'
   mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,maps)

@@ -33,6 +33,15 @@ try{
   const timeline=page.locator('#timebar')
   assert.equal(await timeline.inputValue(),String(view.time))
   const start=await capture('face')
+  // The face must already be textured before the first pointer event.
+  const centre=await sharp(resolve(directory,'face.jpg')).extract({
+    left:Math.floor(viewport.width*.42),top:Math.floor(viewport.height*.31),
+    width:Math.floor(viewport.width*.17),height:Math.floor(viewport.height*.19)
+  }).raw().toBuffer()
+  const reds=centre.filter((_,i)=>i%3===0)
+  const red=reds.reduce((sum,x)=>sum+x,0)/reds.length
+  assert(red>75,'Missing skin texture on paused first frame')
+  console.log('First frame mean face red channel',red.toFixed(1))
   const x=viewport.width/2,y=viewport.height/2
   await page.mouse.move(x,y)
   await page.mouse.down()
